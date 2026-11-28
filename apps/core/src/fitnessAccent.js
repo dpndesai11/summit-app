@@ -17,6 +17,13 @@ export const ACCENTS = [
   { id: 'red', label: 'Deep red', light: '#991b1b', dark: '#f25555' },
   { id: 'orange', label: 'Burnt orange', light: '#b83d0a', dark: '#f97a1f' },
   { id: 'pink', label: 'Hot pink', light: '#d6006e', dark: '#ff69b4' },
+  { id: 'blue', label: 'Cobalt', light: '#1d4ed8', dark: '#7aa2ff' },
+  { id: 'ice', label: 'Ice blue', light: '#0e7490', dark: '#38d5f5' },
+  { id: 'teal', label: 'Teal', light: '#0f766e', dark: '#2dd4bf' },
+  { id: 'emerald', label: 'Emerald', light: '#047857', dark: '#34d399' },
+  { id: 'gold', label: 'Gold', light: '#8a5a08', dark: '#fbbf24' },
+  { id: 'purple', label: 'Purple', light: '#6d28d9', dark: '#b794ff' },
+  { id: 'mono', label: 'Black + white', light: '#000000', dark: '#fafafa' },
 ];
 
 const isAccent = (id) => ACCENTS.some(a => a.id === id);
