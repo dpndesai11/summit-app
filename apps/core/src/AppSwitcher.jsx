@@ -1,4 +1,7 @@
 import './fitnessAccent.js';
+// Links between the Summit home screen and Planner. Fitness is deliberately not
+// here: it stands on its own (its own address and home-screen icon), so it shows no
+// switcher and nothing links to it. It still shares the data file and password.
 // Links between the Summit apps. `color` is each app's own accent (the dot in
 // the switcher and the tile on the home screen). They are separate deployed apps under
 // one GitHub Pages site, so these are plain links (full page load) — the
@@ -7,8 +10,6 @@ import './fitnessAccent.js';
 export const SUMMIT_APPS = [
   { id: 'portal', label: 'Summit', href: '/summit-app/', color: '#7c3aed' },
   { id: 'daily', label: 'Planner', href: '/summit-app/planner/', color: '#2563eb' },
-  // Fitness follows the colour picked in its Settings (see fitnessAccent.js).
-  { id: 'fitness', label: 'Fitness', href: '/summit-app/fitness/', color: 'var(--fitness)', onColor: 'var(--on-fitness)' },
 ];
 
 export default function AppSwitcher({ current, className = '' }) {

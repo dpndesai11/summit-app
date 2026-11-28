@@ -1,5 +1,5 @@
 import { Sun, Moon } from 'lucide-react';
-import AppSwitcher from './AppSwitcher';
+import AppSwitcher, { SUMMIT_APPS } from './AppSwitcher';
 import useDarkMode from './useDarkMode';
 
 // The shared page shell every Summit app uses (Planner included, since the
@@ -9,11 +9,13 @@ import useDarkMode from './useDarkMode';
 // column that widens on desktop).
 export default function AppFrame({ appId, title, action, children }) {
   const [darkMode, setDarkMode] = useDarkMode();
+  // A standalone app (Fitness) is not in the switcher, so it gets no links to the others.
+  const linked = SUMMIT_APPS.some(a => a.id === appId);
   return (
     <div className="min-h-screen bg-[#f7f7f5] dark:bg-[#14101f] text-black dark:text-white font-sans antialiased">
       <header className="max-w-md md:max-w-5xl mx-auto px-4 md:px-6 lg:px-10 pt-4 md:pt-8 pb-3">
-        <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-          <AppSwitcher current={appId} />
+        <div className={`flex items-center gap-2 mb-1 flex-wrap ${linked ? 'justify-between' : 'justify-end'}`}>
+          {linked && <AppSwitcher current={appId} />}
           <button
             onClick={() => setDarkMode(m => !m)}
             aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}

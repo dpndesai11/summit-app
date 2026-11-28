@@ -1,48 +1,15 @@
-import { useEffect, useState } from 'react';
-import { AlertTriangle, CalendarCheck, Check, Dumbbell, Moon, Sun } from 'lucide-react';
+import { useEffect } from 'react';
+import { AlertTriangle, CalendarCheck, Check, Moon, Sun } from 'lucide-react';
 import { SUMMIT_APPS, useDarkMode, useTaskEngine } from '@summit/core';
-import { dbGet } from '@summit/core/db';
 import logoUrl from './assets/summit-command-center.png';
 import { syncFitnessAccent } from '@summit/core/fitnessAccent';
 import CalendarPage from './calendar/CalendarPage';
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
 const toISO = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-// Stored plans hold either a list of names or (older data) a single name/null.
-const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []);
-
-// One short line of "what's on today" per app, read from the shared data file.
-// Each is null when the data can't be read, so a button just shows its name.
-async function loadSummaries(now, plansFor) {
-  const day = DAYS[now.getDay()];
-  const [workoutPlan, weekPlans] = await Promise.all([
-    dbGet('summit_weekly_workout_plan'),
-    dbGet('summit_week_plans'),
-  ]);
-
-  // A week can carry its own workout plan (Fitness), else the default plan applies.
-  let fitness = null;
-  const plan = (weekPlans && weekPlans[plansFor]) || workoutPlan;
-  if (plan) {
-    const workouts = asList(plan[day]);
-    fitness = workouts.length === 0 ? 'Rest day' : workouts.join(' + ');
-  }
-
-  return { fitness };
-}
-
-// Monday of the week containing `now`, as an ISO date (the key of a week plan).
-const mondayISO = (now) => {
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  d.setDate(d.getDate() - (d.getDay() === 0 ? 6 : d.getDay() - 1));
-  return toISO(d);
-};
-
-const ICONS = { daily: CalendarCheck, fitness: Dumbbell };
-const BLURBS = { daily: 'Tasks and projects', fitness: 'Workouts' };
+const ICONS = { daily: CalendarCheck };
+const BLURBS = { daily: 'Tasks and projects' };
 
 function greeting(hour) {
   if (hour < 12) return 'Good morning';
@@ -50,30 +17,20 @@ function greeting(hour) {
   return 'Good evening';
 }
 
-// The Summit home screen: a compact band, two small buttons into the apps (each
-// in its own colour, with a one-line look at today), and the calendar.
+// The Summit home screen: a compact band, a button into the Planner
+// (with a one-line look at today), and the calendar.
 export default function App() {
   const [darkMode, setDarkMode] = useDarkMode();
   const engine = useTaskEngine();
-  const [summaries, setSummaries] = useState(null);
   const now = new Date();
 
   // Match the Fitness colour picked in Fitness → Settings (on any device).
   useEffect(() => { syncFitnessAccent(); }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    loadSummaries(new Date(), mondayISO(new Date()))
-      .then(s => { if (!cancelled) setSummaries(s); })
-      .catch(() => { if (!cancelled) setSummaries({}); });
-    return () => { cancelled = true; };
-  }, []);
-
   const today = toISO(now);
   const due = engine.tasks.filter(t => !t.isCompleted && t.dueDate && t.dueDate <= today).length;
   const lines = {
     daily: engine.isLoading ? null : due === 0 ? 'Nothing due' : `${due} due`,
-    fitness: summaries?.fitness,
   };
 
   const { toast, isLoading, showToast, ...taskProps } = engine;
@@ -92,7 +49,7 @@ export default function App() {
 
         {/* The official Command Center lockup only ever sits on brand-night, its own ground, so the
             band is that exact colour in both themes (see the design system's logo rules). The
-            strip under it carries the four app colours. */}
+            strip under it carries the app colours. */}
         <div className="relative rounded-3xl bg-brand-night overflow-hidden mb-3">
           <div className="flex items-center gap-3 p-3 pr-14">
             <img src={logoUrl} alt="Summit Command Center" width="56" height="56" className="w-14 h-14 flex-shrink-0 rounded-xl" />
@@ -115,7 +72,7 @@ export default function App() {
           </div>
         </div>
 
-        <nav aria-label="Summit apps" className="grid grid-cols-2 gap-2 mb-4">
+        <nav aria-label="Summit apps" className="grid grid-cols-1 gap-2 mb-4">
           {SUMMIT_APPS.filter(a => a.id !== 'portal').map(app => {
             const Icon = ICONS[app.id];
             const line = lines[app.id];
@@ -123,7 +80,7 @@ export default function App() {
               <a
                 key={app.id}
                 href={app.href}
-                className="flex flex-col gap-1.5 p-2.5 rounded-2xl bg-white dark:bg-[#211b34] border border-gray-200 dark:border-violet-400/15 active:scale-[0.97] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-white dark:bg-[#211b34] border border-gray-200 dark:border-violet-400/15 active:scale-[0.97] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <span className="flex items-center gap-2">
                   <span className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: app.color }}>
@@ -131,8 +88,8 @@ export default function App() {
                   </span>
                   <span className="text-base font-display font-bold text-black dark:text-white truncate">{app.label}</span>
                 </span>
-                {line === null || (line === undefined && summaries === null) ? (
-                  <span className="skeleton block h-4 w-full rounded" aria-hidden="true" />
+                {line === null ? (
+                  <span className="skeleton block h-4 w-20 rounded" aria-hidden="true" />
                 ) : (
                   <span className="text-xs font-medium text-black dark:text-white leading-snug line-clamp-2">{line || BLURBS[app.id]}</span>
                 )}

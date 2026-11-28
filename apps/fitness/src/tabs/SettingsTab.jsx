@@ -11,7 +11,7 @@ export default function SettingsTab() {
       <section className="bg-white dark:bg-[#211b34] rounded-2xl border border-gray-200 dark:border-violet-400/15 p-4">
         <h2 className="text-lg font-bold text-black dark:text-white">Colour</h2>
         <p className="text-sm text-black dark:text-white mb-3">
-          Used by Fitness, its button on the Summit home screen and workouts in the calendar. The sun and moon button at the top switches light and dark.
+          Used by Fitness, and for workouts in the Summit calendar. The sun and moon button at the top switches light and dark.
         </p>
         <div className="space-y-2" role="group" aria-label="Fitness colour">
           {ACCENTS.map(a => {
