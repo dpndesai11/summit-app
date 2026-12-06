@@ -432,8 +432,13 @@ export default function useWorkoutData() {
   const deleteRoute = (id) => updateRoutes(routes.filter(r => r.id !== id));
 
   // Library-backed adding: an exercise that already exists is reused, never duplicated.
-  const addExerciseToBuilder = (name, type, extra = {}) => {
-    const { library: nextLib, entry } = addToLibrary(library, name, type);
+  // `muscles` (from the starter catalogue) is saved on the entry only when it is new.
+  const addExerciseToBuilder = (name, type, extra = {}, muscles = null) => {
+    let { library: nextLib, entry } = addToLibrary(library, name, type);
+    if (muscles && nextLib !== library) {
+      entry = { ...entry, muscles };
+      nextLib = nextLib.map(e => (e.id === entry.id ? entry : e));
+    }
     if (nextLib !== library) updateLibrary(nextLib);
     setBuilder(p => (p.exercises.some(e => e.name === entry.name) ? p
       : { ...p, exercises: [...p.exercises, { name: entry.name, type: entry.type, ...extra }] }));

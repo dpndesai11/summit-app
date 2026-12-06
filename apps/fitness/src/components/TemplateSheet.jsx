@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Minus, Plus, X, ClipboardList, Timer, Trash2 } from 'lucide-react';
+import { Crosshair, Minus, Plus, X, ClipboardList, Timer, Trash2 } from 'lucide-react';
 import { BottomSheet } from '@summit/core';
 import { TYPE_META, cycleExerciseType, parseExerciseItem, parseRx } from '../lib/exercises';
 import { findEntry, matchKey, similarEntries } from '../lib/library';
+import { FOCUS_BY_ID, MUSCLE_LABEL, exercisesForFocus, muscleInfo, suggestionsForFocus, workoutMuscles } from '../lib/muscles';
+import FocusChips from './FocusChips';
+import MuscleMap from './MuscleMap';
 
 const inputClass = 'w-full bg-gray-100 dark:bg-violet-400/10 rounded-xl px-4 py-3 text-base text-black dark:text-white outline-none focus:ring-2 focus:ring-focus-ring';
 
@@ -29,6 +32,16 @@ export default function TemplateSheet({ w }) {
     exercises: prev.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)),
   }));
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [targetOpen, setTargetOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [focus, setFocus] = useState(null);
+  const inWorkout = new Set(builder.exercises.map(e => e.name));
+  const targetMatches = focus ? exercisesForFocus(library, focus).filter(e => !inWorkout.has(e.name)) : [];
+  const targetSuggestions = focus ? suggestionsForFocus(library, focus) : [];
+  const addMatch = (e) => addExerciseToBuilder(e.name, e.type, { sets: 3 });
+  const load = workoutMuscles(builder.exercises, library);
+  const loadMain = Object.keys(load).filter(id => load[id].primary > 0);
+  const loadHelp = Object.keys(load).filter(id => load[id].primary === 0);
   const close = () => { setConfirmDelete(false); closeBuilder(); };
 
   return (
@@ -118,6 +131,84 @@ export default function TemplateSheet({ w }) {
               })}
             </ul>
           )}
+
+          {builder.exercises.length > 0 && loadMain.length + loadHelp.length > 0 && (
+            <div className="mb-3">
+              <button
+                onClick={() => setMapOpen(o => !o)}
+                aria-expanded={mapOpen}
+                className="w-full min-h-[48px] px-4 rounded-xl bg-gray-100 dark:bg-violet-400/10 text-base font-semibold text-black dark:text-white flex items-center justify-between"
+              >
+                <span>Muscles this workout works</span>
+                <span className="text-sm">{loadMain.slice(0, 3).map(id => MUSCLE_LABEL[id]).join(', ')}{loadMain.length > 3 ? ` +${loadMain.length - 3}` : ''}</span>
+              </button>
+              <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${mapOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                <div className="overflow-hidden"><div className="pt-3"><MuscleMap primary={loadMain} secondary={loadHelp} /></div></div>
+              </div>
+            </div>
+          )}
+
+          <div className="mb-3">
+            <button
+              onClick={() => setTargetOpen(o => !o)}
+              aria-expanded={targetOpen}
+              className="w-full min-h-[48px] px-4 rounded-xl border-2 border-primary text-base font-bold text-black dark:text-white flex items-center justify-center gap-2"
+            >
+              <Crosshair className="w-5 h-5 text-primary" aria-hidden="true" /> Add by muscle target
+            </button>
+            <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${targetOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+              <div className="overflow-hidden">
+                <div className="pt-3 space-y-3">
+                  <p className="text-sm text-black dark:text-white">What are you training? Pick a target to see the drills that work it.</p>
+                  <FocusChips value={focus} onChange={setFocus} allLabel="None" />
+                  {focus && (
+                    <div className="space-y-2">
+                      {targetMatches.length > 0 && (
+                        <button
+                          onClick={() => targetMatches.forEach(addMatch)}
+                          className="w-full min-h-[48px] rounded-xl bg-primary text-on-primary text-base font-bold"
+                        >
+                          Add all {targetMatches.length} {FOCUS_BY_ID[focus].label.toLowerCase()} exercise{targetMatches.length === 1 ? '' : 's'}
+                        </button>
+                      )}
+                      {targetMatches.map(e => (
+                        <div key={e.id} className="flex items-center gap-3 rounded-xl border border-gray-200 dark:border-violet-400/15 px-3 py-2">
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-base font-semibold text-black dark:text-white truncate">{e.name}</span>
+                            <span className="block text-sm text-black dark:text-white">{muscleInfo(e).primary.map(id => MUSCLE_LABEL[id]).join(', ')}</span>
+                          </span>
+                          <button onClick={() => addMatch(e)} aria-label={`Add ${e.name}`}
+                            className="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
+                            <Plus className="w-5 h-5" />
+                          </button>
+                        </div>
+                      ))}
+                      {targetMatches.length === 0 && (
+                        <p className="text-sm text-black dark:text-white">Everything in your library for this target is already in the workout.</p>
+                      )}
+                      {targetSuggestions.length > 0 && (
+                        <>
+                          <p className="text-base font-bold text-black dark:text-white pt-1">More to try</p>
+                          {targetSuggestions.map(sg => (
+                            <div key={sg.name} className="flex items-center gap-3 rounded-xl border border-dashed border-border-strong px-3 py-2">
+                              <span className="flex-1 min-w-0">
+                                <span className="block text-base font-semibold text-black dark:text-white truncate">{sg.name}</span>
+                                <span className="block text-sm text-black dark:text-white">{sg.muscles.primary.map(id => MUSCLE_LABEL[id]).join(', ')}</span>
+                              </span>
+                              <button onClick={() => addExerciseToBuilder(sg.name, sg.type, { sets: 3 }, sg.muscles)} aria-label={`Add ${sg.name}`}
+                                className="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
+                                <Plus className="w-5 h-5" />
+                              </button>
+                            </div>
+                          ))}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div className="flex bg-gray-100 dark:bg-violet-400/10 rounded-xl p-1 mb-3">
             {[['list', 'Paste a list'], ['single', 'One at a time']].map(([mode, label]) => (
