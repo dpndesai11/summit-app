@@ -7,25 +7,23 @@ import { sessionKey, sessionSetCount, lastSetFor, defaultSetInputs, formatSetTex
 import Stepper from '../components/Stepper';
 import SetDots from '../components/SetDots';
 import TimerPanel from '../components/TimerPanel';
-import WeekStrip from '../components/WeekStrip';
-import BlockBanner from '../components/BlockBanner';
 import HeatMapCard from '../components/HeatMapCard';
-import { HeroCard, ProgressCard, RecentList, WeekActivity } from '../components/TodayDashboard';
-import { recentDays, todayProgress, weekStats } from '../lib/today';
+import { HeroCard, ProgressCard } from '../components/TodayDashboard';
+import { todayProgress } from '../lib/today';
 import { completedNames, templateForSession, workoutGroups } from '../lib/completion';
 
 const card = 'bg-white dark:bg-[#211b34] rounded-2xl border border-gray-200 dark:border-violet-400/15';
 
-// Today: the week at a glance, a quick cardio log, then today's session(s) with
+// Today: the muscle heat map, then today's session(s) with
 // the quick-list logging (Add set / Lock / Unlock / Complete), recovery cards for
 // unfinished sessions, and the rest-day card. Text is plain black/white; state is
 // shown with icons, dots and the violet accent.
-export default function TodayTab({ w, onOpenPlan, onViewProgress }) {
+export default function TodayTab({ w }) {
   // Which side a per-side drill is on (0 = first side, 1 = the other), per exercise.
   // Not saved: it only guides the set you are in the middle of.
   const [sideStep, setSideStep] = useState({});
   const {
-    templates, todayPlan, strengthLogs, statsLogs, library, cardioLogs, sessions, strengthInputs, setStrengthInputs,
+    templates, strengthLogs, statsLogs, library, cardioLogs, sessions, strengthInputs, setStrengthInputs,
     cardioInputs, setCardioInputs, justLogged, expandedWorkouts, setExpandedWorkouts,
     dismissedStray, setDismissedStray, resumedStray, setResumedStray, todayISO, todayName,
     plannedTemplates, inputKey, straySessions, patchSession, addSet, addTimedSet,
@@ -310,10 +308,6 @@ export default function TodayTab({ w, onOpenPlan, onViewProgress }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-base font-medium text-black dark:text-white -mt-2">Ready to train today?</p>
-
-      <HeatMapCard strengthLogs={strengthLogs} sessions={sessions} library={library} todayISO={todayISO} />
-
       {visibleStrays.filter(s => !resumedStray[sessionKey(s)]).map(s => {
         const sKey = sessionKey(s);
         return (
@@ -352,6 +346,8 @@ export default function TodayTab({ w, onOpenPlan, onViewProgress }) {
           </div>
         );
       })}
+
+      <HeatMapCard strengthLogs={strengthLogs} sessions={sessions} library={library} todayISO={todayISO} />
 
       {allDone && progressCard}
 
@@ -392,11 +388,6 @@ export default function TodayTab({ w, onOpenPlan, onViewProgress }) {
       </button>
 
       {!allDone && progressCard}
-
-      <WeekActivity stats={weekStats(strengthLogs, cardioLogs, todayISO)} onViewAll={onViewProgress} />
-      <WeekStrip plan={todayPlan} strengthLogs={strengthLogs} cardioLogs={cardioLogs} onSelectDay={onOpenPlan} />
-      <BlockBanner w={w} onEditWeek={() => onOpenPlan?.(null)} />
-      <RecentList days={recentDays(strengthLogs, cardioLogs)} />
     </div>
   );
 }

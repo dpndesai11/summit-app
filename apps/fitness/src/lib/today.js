@@ -1,4 +1,3 @@
-import { toISO, formatShortDate } from './model';
 import { parseExerciseItem } from './exercises';
 import { logSetCount, mondayOf } from './stats';
 
@@ -52,25 +51,4 @@ export const weekStats = (strengthLogs, cardioLogs, todayISO) => {
     km: Math.round(cardio.reduce((n, l) => n + (Number(l.distance) || 0), 0) * 10) / 10,
     minutes: Math.round(cardio.reduce((n, l) => n + (Number(l.duration) || 0), 0)),
   };
-};
-
-// The latest `count` days with anything logged, newest first.
-export const recentDays = (strengthLogs, cardioLogs, count = 4, today = new Date()) => {
-  const todayISO = toISO(today);
-  const dates = [...new Set([...strengthLogs, ...cardioLogs].map(l => l.date))]
-    .filter(d => d <= todayISO).sort().reverse().slice(0, count);
-  return dates.map(date => {
-    const lifts = strengthLogs.filter(l => l.date === date);
-    const cardio = cardioLogs.filter(l => l.date === date);
-    const names = [...new Set(cardio.map(l => l.activity))];
-    const minutes = Math.round(cardio.reduce((n, l) => n + (Number(l.duration) || 0), 0));
-    const km = Math.round(cardio.reduce((n, l) => n + (Number(l.distance) || 0), 0) * 10) / 10;
-    return {
-      date,
-      kind: lifts.length ? 'strength' : 'cardio',
-      title: [lifts.length ? 'Strength' : null, ...names].filter(Boolean).join(' + '),
-      detail: [formatShortDate(date), lifts.length ? `${lifts.length} exercise${lifts.length === 1 ? '' : 's'}` : null,
-        minutes ? `${minutes} min` : null, km ? `${km} km` : null].filter(Boolean).join(' · '),
-    };
-  });
 };

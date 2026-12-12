@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { todayProgress, weekStats, recentDays } from './today';
+import { todayProgress, weekStats } from './today';
 
 const today = '2026-11-26';
 const planned = [{ name: 'Upper', exercises: [{ name: 'Bench', type: 'weight', sets: 3 }, { name: 'Row', type: 'weight' }, { name: 'Walk', type: 'cardio' }] }];
@@ -32,17 +32,10 @@ describe('todayProgress after Complete', () => {
   });
 });
 
-describe('weekStats / recentDays', () => {
+describe('weekStats', () => {
   const strength = [{ date: '2026-11-23' }, { date: '2026-11-23' }, { date: '2026-11-16' }];
   const cardio = [{ date: '2026-11-23', activity: 'Running', duration: 30, distance: 5.25 }, { date: '2026-11-22', activity: 'Swimming', duration: 60, distance: 0 }];
   it('totals only this week up to today', () => {
     expect(weekStats(strength, cardio, today)).toEqual({ days: 1, km: 5.3, minutes: 30 });
-  });
-  it('groups the latest days, newest first', () => {
-    const r = recentDays(strength, cardio, 2, new Date(2026, 10, 26));
-    expect(r.map(x => x.date)).toEqual(['2026-11-23', '2026-11-22']);
-    expect(r[0].title).toBe('Strength + Running');
-    expect(r[0].detail).toContain('2 exercises · 30 min · 5.3 km');
-    expect(r[1]).toMatchObject({ title: 'Swimming', kind: 'cardio' });
   });
 });

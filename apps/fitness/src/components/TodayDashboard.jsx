@@ -1,4 +1,4 @@
-import { Activity, Check, CalendarCheck, Dumbbell, Pencil, Route, Timer } from 'lucide-react';
+import { Check, CalendarCheck, Dumbbell, Pencil, Route, Timer } from 'lucide-react';
 
 const panel = 'bg-white dark:bg-[#211b34] rounded-3xl border border-gray-200 dark:border-violet-400/15';
 
@@ -86,45 +86,15 @@ export function ProgressCard({ progress, finished = [], onEdit }) {
   );
 }
 
-export function WeekActivity({ stats, onViewAll }) {
+export function WeekActivity({ stats }) {
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-black dark:text-white">This week</h2>
-        <button onClick={onViewAll} className="min-h-[44px] px-1 text-sm font-bold text-primary">View all</button>
-      </div>
+      <h2 className="text-lg font-bold text-black dark:text-white mb-2">This week</h2>
       <div className="grid grid-cols-3 gap-2">
         <Tile icon={CalendarCheck} surface={CARD} value={stats.days} label={stats.days === 1 ? 'day trained' : 'days trained'} />
         <Tile icon={Route} surface={CARD} value={stats.km} label="km" />
         <Tile icon={Timer} surface={CARD} value={stats.minutes} label="cardio min" />
       </div>
-    </div>
-  );
-}
-
-export function RecentList({ days }) {
-  if (days.length === 0) return null;
-  return (
-    <div>
-      <h2 className="text-lg font-bold text-black dark:text-white mb-2">Recent workouts</h2>
-      <ul className="space-y-2">
-        {days.map(d => (
-          <li key={d.date} className={`${panel} !rounded-2xl flex items-center gap-3 p-3`}>
-            <span className="w-12 h-12 rounded-2xl bg-primary-soft flex items-center justify-center flex-shrink-0">
-              {d.kind === 'strength'
-                ? <Dumbbell className="w-6 h-6 text-black dark:text-white" aria-hidden="true" />
-                : <Activity className="w-6 h-6 text-black dark:text-white" aria-hidden="true" />}
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-base font-bold text-black dark:text-white truncate">{d.title}</span>
-              <span className="block text-sm text-black dark:text-white">{d.detail}</span>
-            </span>
-            <span className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center flex-shrink-0" aria-label="Done">
-              <Check className="w-5 h-5" aria-hidden="true" />
-            </span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

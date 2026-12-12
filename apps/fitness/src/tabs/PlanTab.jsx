@@ -7,6 +7,7 @@ import RouteThumb from '../components/RouteThumb';
 import TemplateSheet from '../components/TemplateSheet';
 import ExerciseLibrary from '../components/ExerciseLibrary';
 import TrainingWeeks, { TypeBadge } from '../components/TrainingWeeks';
+import BlockBanner from '../components/BlockBanner';
 import { mondayOf } from '../lib/stats';
 import { shiftISO, weekFor } from '../lib/training';
 import { DAYS, DEFAULT_PLAN, REST_WEEK, dayList, formatShortDate } from '../lib/model';
@@ -88,6 +89,7 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
 
   return (
     <div className="space-y-6">
+      <BlockBanner w={w} onEditWeek={() => setPlanWeek(thisMonday)} />
       <TrainingWeeks w={w} />
 
       <section>

@@ -34,6 +34,7 @@ export default function HeatMapCard({ strengthLogs, sessions, library, todayISO 
 
       <HeatBody levels={levels} label={summary} onPick={(id) => { setPicked(id); setAll(true); }} className="mt-3" />
 
+      {all && (<>
       <div className="flex items-center justify-center gap-2 mt-2 text-sm text-black dark:text-white" aria-hidden="true">
         <span>Less</span>
         {HEAT.map((s, i) => <span key={i} className={`w-5 h-3.5 rounded ${s.swatch}`} />)}
@@ -47,7 +48,7 @@ export default function HeatMapCard({ strengthLogs, sessions, library, todayISO 
         <p className="text-base text-center text-black dark:text-white mt-3">Nothing logged in the last {range.label}. Log a set and it shows up here.</p>
       ) : (
         <ul className="mt-3 space-y-1">
-          {(all ? trained : trained.slice(0, 3)).map(m => {
+          {trained.map(m => {
             const open = picked === m.id;
             return (
               <li key={m.id}>
@@ -69,15 +70,14 @@ export default function HeatMapCard({ strengthLogs, sessions, library, todayISO 
           })}
         </ul>
       )}
-      {all && trained.length > 0 && untrained.length > 0 && (
+      {trained.length > 0 && untrained.length > 0 && (
         <p className="text-sm text-black dark:text-white mt-2"><span className="font-bold">Not trained:</span> {untrained.map(m => m.label).join(', ')}</p>
       )}
-      {trained.length > 0 && (trained.length > 3 || untrained.length > 0) && (
-        <button onClick={() => setAll(v => !v)} aria-expanded={all}
-          className="w-full min-h-[44px] mt-2 rounded-full bg-gray-100 dark:bg-violet-400/10 text-sm font-bold text-black dark:text-white">
-          {all ? 'Show less' : 'All muscles'}
-        </button>
-      )}
+      </>)}
+      <button onClick={() => setAll(v => !v)} aria-expanded={all}
+        className="w-full min-h-[44px] mt-2 rounded-full bg-gray-100 dark:bg-violet-400/10 text-sm font-bold text-black dark:text-white">
+        {all ? 'Hide details' : 'Show details'}
+      </button>
     </section>
   );
 }

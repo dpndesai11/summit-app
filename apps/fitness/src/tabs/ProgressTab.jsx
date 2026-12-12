@@ -13,6 +13,8 @@ import RunPaceChart from '../components/RunPaceChart';
 import Sparkline from '../components/Sparkline';
 import StatCard from '../components/StatCard';
 import { workoutGroups } from '../lib/completion';
+import { WeekActivity } from '../components/TodayDashboard';
+import { weekStats } from '../lib/today';
 import ConsistencyMap from '../components/ConsistencyMap';
 import { CONSISTENCY_WEEKS } from '../lib/consistency';
 import WeeklyBars from '../components/WeeklyBars';
@@ -47,6 +49,8 @@ export default function ProgressTab({ w, onRecall }) {
 
   return (
     <div className="space-y-6">
+      <WeekActivity stats={weekStats(strengthLogs, cardioLogs, toISO(new Date()))} />
+
       <div className="flex gap-2">
         <StatCard icon={Dumbbell} label="Lifted" value={`${(totalVolume / 1000).toFixed(1)}t`} sub="lifetime" />
         <StatCard icon={Timer} label="Cardio" value={`${totalCardioMin}m`} sub="lifetime" />
