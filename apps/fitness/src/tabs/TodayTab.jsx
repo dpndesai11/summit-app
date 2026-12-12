@@ -9,6 +9,7 @@ import SetDots from '../components/SetDots';
 import TimerPanel from '../components/TimerPanel';
 import WeekStrip from '../components/WeekStrip';
 import BlockBanner from '../components/BlockBanner';
+import HeatMapCard from '../components/HeatMapCard';
 import { HeroCard, ProgressCard, RecentList, WeekActivity } from '../components/TodayDashboard';
 import { recentDays, todayProgress, weekStats } from '../lib/today';
 import { completedNames, templateForSession, workoutGroups } from '../lib/completion';
@@ -310,6 +311,8 @@ export default function TodayTab({ w, onOpenPlan, onViewProgress }) {
   return (
     <div className="space-y-4">
       <p className="text-base font-medium text-black dark:text-white -mt-2">Ready to train today?</p>
+
+      <HeatMapCard strengthLogs={strengthLogs} sessions={sessions} library={library} todayISO={todayISO} />
 
       {visibleStrays.filter(s => !resumedStray[sessionKey(s)]).map(s => {
         const sKey = sessionKey(s);

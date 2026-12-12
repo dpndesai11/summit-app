@@ -1,4 +1,5 @@
 import { MUSCLE_LABEL } from '../lib/muscles';
+import { HEAT } from './heatShades';
 
 // A front and a back body with the muscles an exercise (or a whole workout) works
 // filled in the app's colour: main muscles solid, helping muscles lighter. Drawn
@@ -18,8 +19,8 @@ const Mirror = ({ children }) => (
   </>
 );
 
-function Figure({ view, cls }) {
-  const r = (id, shape) => (<g data-muscle={id} className={cls(id)}>{shape}</g>);
+function Figure({ view, cls, onPick }) {
+  const r = (id, shape) => (<g data-muscle={id} className={cls(id)} onClick={onPick && (() => onPick(id))}>{shape}</g>);
   return (
     <svg viewBox="0 0 200 350" className="w-full h-auto" aria-hidden="true" focusable="false">
       {/* body */}
@@ -73,6 +74,23 @@ function Figure({ view, cls }) {
         </g>
       )}
     </svg>
+  );
+}
+
+// The same two bodies shaded by amount: `levels` is { muscleId: 0-4 }. Tapping a
+// muscle is a shortcut only; the list under the map does the same by keyboard.
+export function HeatBody({ levels, label, onPick, className = '' }) {
+  return (
+    <figure className={className}>
+      <div role="img" aria-label={label} className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+        {['front', 'back'].map(view => (
+          <div key={view}>
+            <Figure view={view} cls={(id) => HEAT[levels[id] || 0].fill} onPick={onPick} />
+            <figcaption className="text-center text-xs font-semibold text-black dark:text-white capitalize">{view}</figcaption>
+          </div>
+        ))}
+      </div>
+    </figure>
   );
 }
 
