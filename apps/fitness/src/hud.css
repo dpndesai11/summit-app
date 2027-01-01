@@ -88,3 +88,16 @@ g[stroke-width="1.2"] { fill: #e3e6ec; stroke: #4b5563; }
 html.dark g[stroke-width="1.2"] { fill: color-mix(in srgb, var(--hud) 10%, transparent); stroke: color-mix(in srgb, var(--hud) 90%, #ffffff); stroke-width: 1.6; }
 g[data-muscle] { stroke: #ffffff; stroke-width: 1.2; }
 html.dark g[data-muscle] { stroke: var(--surface); }
+
+/* The password screen: every word in heavy capitals */
+html .lock-screen,
+html .lock-screen input,
+html .lock-screen button {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+html .lock-screen .lock-title { font-size: 3.5rem; line-height: 1; font-weight: 700; }
+html .lock-screen .lock-subtitle { font-size: 1.25rem; margin-top: 0.25rem; }
+html .lock-screen input, html .lock-screen button { font-size: 1.25rem; }

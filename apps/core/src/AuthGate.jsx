@@ -29,11 +29,11 @@ export default function AuthGate({ title = 'Summit', subtitle, children }) {
   // into any focused input whose text is under 16px (and stays zoomed after
   // unlocking) — hence text-base here and maximum-scale=1 in each index.html.
   return (
-    <div className="min-h-screen bg-[#f7f7f5] flex items-center justify-center">
+    <div className="lock-screen min-h-screen bg-[#f7f7f5] flex items-center justify-center">
       <div className="flex flex-col items-center gap-6 w-72">
         <div className="text-center">
-          <div className="text-2xl font-semibold text-black">{title}</div>
-          {subtitle && <div className="text-xs text-black mt-1">{subtitle}</div>}
+          <div className="lock-title text-2xl font-semibold text-black">{title}</div>
+          {subtitle && <div className="lock-subtitle text-xs text-black mt-1">{subtitle}</div>}
         </div>
         <div className={`w-full flex flex-col gap-3 ${passwordError ? 'animate-bounce' : ''}`}>
           <input
