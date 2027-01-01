@@ -3,11 +3,13 @@ import { ArrowLeftRight, Plus, Check, Moon, ChevronDown, X, AlertTriangle, Lock,
 import { formatSwiss } from '../lib/model';
 import { TYPE_META, parseExerciseItem } from '../lib/exercises';
 import { canonicalName } from '../lib/library';
-import { sessionKey, sessionSetCount, lastSetFor, defaultSetInputs, formatSetText } from '../lib/stats';
+import { sessionKey, sessionSetCount, lastSetFor, plannedInputs, formatSetText } from '../lib/stats';
 import Stepper from '../components/Stepper';
 import SetDots from '../components/SetDots';
 import TimerPanel from '../components/TimerPanel';
 import HeatMapCard from '../components/HeatMapCard';
+import BlockCheck from '../components/BlockCheck';
+import { currentBlock, pendingCheck } from '../lib/block';
 import { HeroCard, ProgressCard } from '../components/TodayDashboard';
 import { todayProgress } from '../lib/today';
 import { completedNames, templateForSession, workoutGroups } from '../lib/completion';
@@ -31,6 +33,12 @@ export default function TodayTab({ w }) {
     logCardioFromPlan, timer, setCardioForm, setCardioSheetOpen, getWorkoutDuration, recallWorkout,
   } = w;
 
+  const block = currentBlock(w.trainingBlocks, todayISO);
+  const check = pendingCheck(block, todayISO);
+  // The run and legs days wait for the answer; other sessions are unaffected.
+  const held = Boolean(check) && (todayName === 'Thursday' || todayName === 'Friday');
+  const inBlock = block && block.start <= todayISO && todayISO <= block.end;
+
   const renderExerciseCard = (session, template, ex) => {
     const sKey = sessionKey(session);
     const k = inputKey(sKey, ex.name);
@@ -47,11 +55,12 @@ export default function TodayTab({ w }) {
             <span className="flex-1 min-w-0 text-base font-bold text-black dark:text-white">{p.label}</span>
             <span className="text-sm font-semibold text-black dark:text-white flex-shrink-0">Cardio</span>
           </div>
+          {ex.note && <p className="text-base text-black dark:text-white mb-3">{ex.note}</p>}
           <div className="flex items-end gap-3">
-            <Stepper label="Minutes" value={cardioInputs[k] ?? 30} step={5}
+            <Stepper label="Minutes" value={cardioInputs[k] ?? ex.minutes ?? 30} step={5}
               onChange={v => setCardioInputs(prev => ({ ...prev, [k]: v }))} />
             <button
-              onClick={() => logCardioFromPlan(sKey, ex.name)}
+              onClick={() => logCardioFromPlan(sKey, ex.name, ex.minutes)}
               className={`h-12 px-6 rounded-xl text-base font-bold transition-colors flex items-center gap-1.5 ${
                 logged ? 'bg-success text-on-primary animate-success-pulse' : 'bg-primary text-on-primary'
               }`}
@@ -115,7 +124,7 @@ export default function TodayTab({ w }) {
     }
 
     const last = lastSetFor(canonicalName(library, ex.name), statsLogs);
-    const inp = strengthInputs[k] || defaultSetInputs(isBodyweight, last);
+    const inp = strengthInputs[k] || plannedInputs(isBodyweight, last, ex);
     const setInp = (field, v) => setStrengthInputs(prev => ({ ...prev, [k]: { ...inp, [field]: v } }));
     const timerHere = timer.timer && timer.timer.key === k ? timer.timer : null;
     // Rep drills done one side then the other ("10/side") step through Left → Next side → Right → Log.
@@ -351,11 +360,19 @@ export default function TodayTab({ w }) {
 
       {allDone && progressCard}
 
+      {check && <BlockCheck w={w} block={block} monday={check} />}
+
       {resumedSessions.map(s => renderWorkoutCard(s, { stray: true }))}
 
-      {todaySessions.map(s => renderWorkoutCard(s))}
+      {!held && todaySessions.map(s => renderWorkoutCard(s))}
 
-      {cardioOnlyTemplates.map(tpl => {
+      {inBlock && plannedTemplates.length > 0 && block.rules?.length > 0 && (
+        <ul className={`${card} p-4 space-y-1 text-base text-black dark:text-white list-disc pl-8`} aria-label="Block rules">
+          {block.rules.map(rule => <li key={rule}>{rule}</li>)}
+        </ul>
+      )}
+
+      {!held && cardioOnlyTemplates.map(tpl => {
         const pseudo = { date: todayISO, templateName: tpl.name, exercises: {}, activeExercise: null };
         return (
           <div key={tpl.name} className="space-y-3">

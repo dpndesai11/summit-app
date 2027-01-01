@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { STORAGE_KEYS, DEFAULT_TEMPLATES, DEFAULT_PLAN, DAYS, DEFAULT_WORKOUT_TIME, DEFAULT_WORKOUT_DURATION, normalizeTimeEntry, toISO, dayList, normalizePlan } from './lib/model';
 import { mondayOf } from './lib/stats';
 import { cycleExerciseType, normalizeTemplateExercises, parseExercise, parseExerciseItem } from './lib/exercises';
-import { computeAllTimeBests, expandLogSets, logVolume, sessionKey, sessionHasProgress, setMetric, lastSetFor, defaultSetInputs } from './lib/stats';
+import { computeAllTimeBests, expandLogSets, logVolume, sessionKey, sessionHasProgress, setMetric, lastSetFor, plannedInputs } from './lib/stats';
 import useTimer from './useTimer';
 import { dbGet, dbSet, dbRefresh } from '@summit/core/db';
 import { routeDistanceKm } from './lib/geo';
@@ -174,6 +174,9 @@ export default function useWorkoutData() {
   const getWorkoutEntry = (day, name) => normalizeTimeEntry(workoutTimes[day]?.[name], DEFAULT_WORKOUT_TIME, DEFAULT_WORKOUT_DURATION);
   const getWorkoutTime = (day, name) => getWorkoutEntry(day, name).time;
   const getWorkoutDuration = (day, name) => getWorkoutEntry(day, name).duration;
+  const setWorkoutEntry = (day, name, entry) => {
+    updateWorkoutTimes({ ...workoutTimes, [day]: { ...workoutTimes[day], [name]: entry } });
+  };
   const setWorkoutTime = (day, name, time) => {
     const entry = getWorkoutEntry(day, name);
     updateWorkoutTimes({ ...workoutTimes, [day]: { ...workoutTimes[day], [name]: { ...entry, time } } });
@@ -216,7 +219,7 @@ export default function useWorkoutData() {
     const ik = inputKey(sKey, exDef.name);
     const isBodyweight = exDef.type === 'bodyweight';
     // New sets start from what you did last time (falls back to 40 kg x 8 / 8 reps).
-    const inp = strengthInputs[ik] || defaultSetInputs(isBodyweight, lastSetFor(canonicalName(library, exDef.name), statsLogs));
+    const inp = strengthInputs[ik] || plannedInputs(isBodyweight, lastSetFor(canonicalName(library, exDef.name), statsLogs), exDef);
     const ex = session.exercises[exDef.name] || { sets: [], locked: false };
     if (ex.locked) return;
     // A rep drill done one side then the other (e.g. "10/side"): one set covers both
@@ -383,9 +386,9 @@ export default function useWorkoutData() {
     }
   };
 
-  const logCardioFromPlan = (sKey, exercise) => {
+  const logCardioFromPlan = (sKey, exercise, plannedMinutes) => {
     const k = inputKey(sKey, exercise);
-    const mins = Number(cardioInputs[k] ?? 30);
+    const mins = Number(cardioInputs[k] ?? plannedMinutes ?? 30);
     if (!mins || mins <= 0) return;
     updateCardioLogs([...cardioLogs, {
       id: Date.now() + Math.random(),
@@ -651,6 +654,7 @@ export default function useWorkoutData() {
     getWorkoutTime,
     getWorkoutDuration,
     setWorkoutTime,
+    setWorkoutEntry,
     setWorkoutDuration,
     straySessions,
     patchSession,

@@ -8,6 +8,8 @@ import TemplateSheet from '../components/TemplateSheet';
 import ExerciseLibrary from '../components/ExerciseLibrary';
 import TrainingWeeks, { TypeBadge } from '../components/TrainingWeeks';
 import BlockBanner from '../components/BlockBanner';
+import BlockEditor from '../components/BlockEditor';
+import { currentBlock } from '../lib/block';
 import { mondayOf } from '../lib/stats';
 import { shiftISO, weekFor } from '../lib/training';
 import { DAYS, DEFAULT_PLAN, REST_WEEK, dayList, formatShortDate } from '../lib/model';
@@ -59,6 +61,9 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
   } = w;
   const [resetOpen, setResetOpen] = useState(false);
   const isDefault = planWeek === 'default';
+  const found = currentBlock(w.trainingBlocks, todayISO);
+  // While a block is running or coming up, it is edited week by week above.
+  const block = found && found.end >= todayISO ? found : null;
   const thisMonday = mondayOf(todayISO);
   const viewedWeek = isDefault ? null : weekFor(trainingWeeks, planWeek);
   const hasOwnPlan = !isDefault && Boolean(weekPlans[planWeek]);
@@ -89,10 +94,12 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
 
   return (
     <div className="space-y-6">
-      <BlockBanner w={w} onEditWeek={() => setPlanWeek(thisMonday)} />
-      <TrainingWeeks w={w} />
+      {!block && <BlockBanner w={w} onEditWeek={() => setPlanWeek(thisMonday)} />}
+      {block && <BlockEditor key={block.id} w={w} block={block} />}
 
-      <section>
+      {!block && <TrainingWeeks w={w} />}
+
+      {!block && <section>
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-lg font-bold text-black dark:text-white">Weekly plan</h2>
           <button onClick={() => setResetOpen(true)} aria-label="Replace the weekly plan"
@@ -156,7 +163,7 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
             );
           })}
         </div>
-      </section>
+      </section>}
 
       <section>
         <div className="flex items-center justify-between mb-2">

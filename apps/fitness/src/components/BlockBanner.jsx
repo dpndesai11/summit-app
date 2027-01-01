@@ -3,6 +3,7 @@ import { CalendarClock, Copy, MoveRight, Pencil, Settings2, SkipForward } from '
 import { BottomSheet } from '@summit/core';
 import { formatShortDate } from '../lib/model';
 import { mondayOf } from '../lib/stats';
+import { currentBlock } from '../lib/block';
 import {
   WEEK_TYPES, actualKm, blockStatus, dropWeek, insertRestWeek, pushBack, repeatWeek,
 } from '../lib/training';
@@ -17,7 +18,8 @@ function AdjustSheet({ open, onClose, w, onEditWeek, status }) {
   const [pending, setPending] = useState(null);
   const close = () => { setPending(null); onClose(); };
   const monday = status?.week ? status.week.weekStart : mondayOf(todayISO);
-  const firstStart = trainingWeeks[0]?.weekStart;
+  const block = currentBlock(w.trainingBlocks, todayISO);
+  const firstStart = trainingWeeks.find(t => !block || t.weekStart >= block.start)?.weekStart;
   const hasCurrent = status?.state === 'active' && status.week;
 
   const actions = [
@@ -98,9 +100,12 @@ function AdjustSheet({ open, onClose, w, onEditWeek, status }) {
 export default function BlockBanner({ w, onEditWeek }) {
   const { trainingWeeks, trainingBlocks, cardioLogs, todayISO } = w;
   const [adjusting, setAdjusting] = useState(false);
-  const status = blockStatus(trainingWeeks, todayISO);
+  const block = currentBlock(trainingBlocks, todayISO);
+  // Only this block's weeks count towards "week N of M".
+  const weeks = block ? trainingWeeks.filter(t => t.weekStart >= block.start && t.weekStart <= block.end) : trainingWeeks;
+  const status = blockStatus(weeks, todayISO);
   if (!status) return null;
-  const name = trainingBlocks[0]?.name || 'Training block';
+  const name = block?.name || 'Training block';
   const week = status.week;
   const weekKm = week ? actualKm(cardioLogs, week.weekStart) : 0;
 
@@ -142,7 +147,7 @@ export default function BlockBanner({ w, onEditWeek }) {
         aria-valuenow={Math.round(status.progress * 100)}
         className="flex gap-1"
       >
-        {trainingWeeks.map((t, i) => {
+        {weeks.map((t, i) => {
           const current = status.state === 'active' && i === status.index;
           const done = status.state === 'after' || (status.state === 'active' && i < status.index);
           return (

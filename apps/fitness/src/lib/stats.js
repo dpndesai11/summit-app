@@ -249,3 +249,15 @@ export const runSummary = (series) => {
     bestPace: paced.length ? Math.min(...paced.map(r => r.pace)) : null,
   };
 };
+
+// What a new set starts at: the plan's target weight (and reps) when it has one,
+// otherwise whatever was done last time.
+export const plannedInputs = (isBodyweight, last, ex) => {
+  const base = defaultSetInputs(isBodyweight, last);
+  const reps = Number(String(ex?.rx ?? '').match(/^\d+/)?.[0]);
+  const timed = /\ds/.test(String(ex?.rx ?? ''));
+  return {
+    ...base,
+    ...(!isBodyweight && Number(ex?.kg) > 0 ? { weight: Number(ex.kg), ...(reps && !timed ? { reps } : {}) } : {}),
+  };
+};
