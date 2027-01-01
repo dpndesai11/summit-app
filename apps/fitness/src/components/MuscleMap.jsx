@@ -7,7 +7,7 @@ import { HEAT } from './heatShades';
 // Left-side shapes are written once and mirrored for the right.
 
 const BODY = 'fill-gray-200 dark:fill-[#2a2d33] stroke-gray-400 dark:stroke-[#4a4f58]';
-const OFF = 'fill-gray-300/70 dark:fill-[#3a3e46]';
+const OFF = 'fill-[#aab2c0] dark:fill-[#596273]';
 const MAIN = 'fill-primary';
 const HELP = 'fill-primary-mid opacity-70';
 

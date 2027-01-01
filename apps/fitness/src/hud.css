@@ -82,3 +82,9 @@ html.dark main .rounded-2xl.dark\:bg-\[\#211b34\] { background-color: color-mix(
 
 /* The Summit mountain on the red Stark card is gold; on other colours it takes the card's text colour. */
 html.dark[data-accent="stark"] .hud-mark { color: #ffc53d; }
+
+/* Body diagrams with more contrast: a paler body behind, and a thin gap round each muscle. */
+g[stroke-width="1.2"] { fill: #e3e6ec; stroke: #4b5563; }
+html.dark g[stroke-width="1.2"] { fill: color-mix(in srgb, var(--hud) 10%, transparent); stroke: color-mix(in srgb, var(--hud) 90%, #ffffff); stroke-width: 1.6; }
+g[data-muscle] { stroke: #ffffff; stroke-width: 1.2; }
+html.dark g[data-muscle] { stroke: var(--surface); }
