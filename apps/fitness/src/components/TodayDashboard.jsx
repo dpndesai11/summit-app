@@ -2,11 +2,12 @@ import { Check, CalendarCheck, Dumbbell, Pencil, Route, Timer } from 'lucide-rea
 
 const panel = 'bg-white dark:bg-[#211b34] rounded-3xl border border-gray-200 dark:border-violet-400/15';
 
-// A summit ridge, drawn faintly behind the hero card: the app's own mark in place of a stock photo.
+// A small Matterhorn, drawn faintly in the corner of the hero card. It keeps its
+// shape at any width ("meet"), so wide screens don't blow it up into flat slabs.
 const Ridge = () => (
-  <svg viewBox="0 0 200 110" preserveAspectRatio="xMaxYMax slice" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-    <path d="M20 110 L74 62 L96 76 L142 28 L168 54 L182 44 L200 62 V110 Z" fill="currentColor" opacity="0.12" />
-    <path d="M142 28 V12 l17 5.5 -17 5.5" fill="currentColor" opacity="0.3" />
+  <svg viewBox="0 0 200 110" preserveAspectRatio="xMaxYMax meet" className="absolute right-0 bottom-0 w-2/3 h-full pointer-events-none" aria-hidden="true">
+    <path d="M0 110 L16 101 L38 84 L46 75 L55 67 L66 58 L73 47 L75 33 L85 28 L85 20 L90 12 L92 8 L97 8 L103 9 L110 16 L123 28 L123 32 L123 37 L127 42 L135 49 L139 58 L147 59 L157 66 L177 76 L200 87 L200 110 Z" fill="currentColor" opacity="0.12" />
+    <path d="M92 8 L97 26 L93 40 L84 57 L82 71 L81 83 L67 87 L59 102 L43 111 L0 110 L16 101 L38 84 L46 75 L55 67 L66 58 L73 47 L75 33 L85 28 L85 20 L90 12 L92 8 Z" fill="currentColor" opacity="0.1" />
   </svg>
 );
 
