@@ -37,7 +37,7 @@ function LengthField({ value, onCommit, label }) {
 // Everything about one day of the weekly plan: which workouts are on it, and
 // when each starts and how long it runs (those times are what the Planner's
 // calendar uses). Replaces the tiny inline editors that used to sit in every row.
-export default function DaySheet({ w, day, onClose }) {
+export default function DaySheet({ w, day, onClose, onEdit }) {
   const {
     templates, plan, getWorkoutTime, getWorkoutDuration, setWorkoutTime, setWorkoutDuration,
     addWorkoutToDay, removeWorkoutFromDay,
@@ -61,6 +61,10 @@ export default function DaySheet({ w, day, onClose }) {
                 <Trash2 className="w-5 h-5" />
               </button>
             </div>
+            <button onClick={() => onEdit(name)}
+              className="w-full min-h-[48px] mb-3 rounded-xl bg-primary text-on-primary text-base font-bold">
+              Edit exercises or move
+            </button>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <label className="flex items-center gap-2 text-base font-medium text-black dark:text-white">
                 Starts

@@ -14,6 +14,7 @@ const km = (v) => Math.round(v * 10) / 10;
 // The "life happens" menu: repeat the week, add a rest week, drop one, or slide
 // the rest of the block later. Each shows what it will do and asks to confirm.
 function AdjustSheet({ open, onClose, w, onEditWeek, status }) {
+  const [details, setDetails] = useState(null);
   const { trainingWeeks, weekPlans, updateTrainingWeeks, updateWeekPlans, todayISO, showToast } = w;
   const [pending, setPending] = useState(null);
   const close = () => { setPending(null); onClose(); };
@@ -49,6 +50,39 @@ function AdjustSheet({ open, onClose, w, onEditWeek, status }) {
   ].filter(Boolean);
   const chosen = actions.find(a => a.id === pending);
 
+  const openDetails = () => setDetails({ name: block.name, start: block.start, end: block.end, rules: (block.rules || []).join('\n') });
+  const saveDetails = () => {
+    w.updateTrainingBlocks(w.trainingBlocks.map(b => (b.id === block.id
+      ? { ...b, name: details.name.trim(), start: details.start, end: details.end, rules: details.rules.split('\n').map(r => r.trim()).filter(Boolean) }
+      : b)));
+    showToast('Block updated');
+    setDetails(null);
+    close();
+  };
+
+  if (details) {
+    const field = 'w-full min-h-[48px] px-3 rounded-xl bg-gray-100 dark:bg-violet-400/10 text-base text-black dark:text-white outline-none focus:ring-2 focus:ring-focus-ring';
+    const set = (k) => (e) => setDetails(d => ({ ...d, [k]: e.target.value }));
+    return (
+      <BottomSheet open={open} onClose={() => { setDetails(null); close(); }} title="Block details">
+        <div className="space-y-3 pb-2">
+          {[['Name', 'name', 'text'], ['Starts', 'start', 'date'], ['Ends', 'end', 'date']].map(([label, k, type]) => (
+            <label key={k} className="block">
+              <span className="block text-base font-bold text-black dark:text-white mb-1">{label}</span>
+              <input className={field} type={type} value={details[k]} onChange={set(k)} />
+            </label>
+          ))}
+          <label className="block">
+            <span className="block text-base font-bold text-black dark:text-white mb-1">Rules (one per line)</span>
+            <textarea className={`${field} py-2`} rows={6} value={details.rules} onChange={set('rules')} />
+          </label>
+          <button onClick={saveDetails} disabled={!details.name.trim() || !details.start || details.end < details.start}
+            className="w-full min-h-[52px] rounded-xl bg-primary text-on-primary text-base font-bold disabled:opacity-40">Save</button>
+        </div>
+      </BottomSheet>
+    );
+  }
+
   const apply = () => {
     const r = chosen.run();
     updateTrainingWeeks(r.weeks);
@@ -61,6 +95,16 @@ function AdjustSheet({ open, onClose, w, onEditWeek, status }) {
     <BottomSheet open={open} onClose={close} title="Adjust the block">
       {!chosen ? (
         <div className="space-y-2 pb-2">
+          {block && (
+            <button onClick={openDetails}
+              className="w-full text-left min-h-[56px] px-4 py-2 rounded-xl border border-gray-200 dark:border-violet-400/15 text-black dark:text-white flex items-center gap-3">
+              <Settings2 className="w-5 h-5 flex-shrink-0" />
+              <span>
+                <span className="block text-base font-bold">Edit block</span>
+                <span className="block text-sm">Name, dates and rules.</span>
+              </span>
+            </button>
+          )}
           {hasCurrent && (
             <button onClick={() => { close(); onEditWeek(); }}
               className="w-full text-left min-h-[56px] px-4 py-2 rounded-xl border border-gray-200 dark:border-violet-400/15 text-black dark:text-white flex items-center gap-3">

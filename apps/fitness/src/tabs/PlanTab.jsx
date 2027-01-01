@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight, Ellipsis, MapPin, Pencil, Plus, Trash2 } fro
 import { CollapsibleCard } from '@summit/core';
 import { BottomSheet } from '@summit/core';
 import DaySheet from '../components/DaySheet';
+import SessionSheet from '../components/SessionSheet';
+import { blockMondays, currentBlock } from '../lib/block';
 import RouteThumb from '../components/RouteThumb';
 import TemplateSheet from '../components/TemplateSheet';
 import ExerciseLibrary from '../components/ExerciseLibrary';
@@ -59,6 +61,24 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
   } = w;
   const [resetOpen, setResetOpen] = useState(false);
   const isDefault = planWeek === 'default';
+  const [session, setSession] = useState(null);
+  const block = currentBlock(w.trainingBlocks, todayISO);
+  // Dates a session can be moved to, or share a workout with.
+  const mondays = isDefault ? [] : [...new Set([
+    ...(block && block.end >= todayISO ? blockMondays(block) : []),
+    shiftISO(planWeek, -7), planWeek, shiftISO(planWeek, 7),
+  ])].sort();
+  // The default plan has no date, so it edits the workout itself.
+  const editSession = (name) => {
+    const day = openDay;
+    setOpenDay(null);
+    if (isDefault) {
+      const t = templates.find(x => x.name === name);
+      if (t) startEditTemplate(t);
+    } else {
+      setSession({ monday: planWeek, day, name });
+    }
+  };
   const thisMonday = mondayOf(todayISO);
   const viewedWeek = isDefault ? null : weekFor(trainingWeeks, planWeek);
   const hasOwnPlan = !isDefault && Boolean(weekPlans[planWeek]);
@@ -238,7 +258,8 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
         )}
       </CollapsibleCard>
 
-      <DaySheet w={w} day={openDay} onClose={() => setOpenDay(null)} />
+      <DaySheet w={w} day={openDay} onClose={() => setOpenDay(null)} onEdit={editSession} />
+      {session && <SessionSheet key={`${session.monday}-${session.day}-${session.name}`} w={w} mondays={mondays} session={session} onClose={() => setSession(null)} />}
       <TemplateSheet w={w} />
       <ExerciseLibrary w={w} />
 

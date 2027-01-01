@@ -174,6 +174,9 @@ export default function useWorkoutData() {
   const getWorkoutEntry = (day, name) => normalizeTimeEntry(workoutTimes[day]?.[name], DEFAULT_WORKOUT_TIME, DEFAULT_WORKOUT_DURATION);
   const getWorkoutTime = (day, name) => getWorkoutEntry(day, name).time;
   const getWorkoutDuration = (day, name) => getWorkoutEntry(day, name).duration;
+  const setWorkoutEntry = (day, name, entry) => {
+    updateWorkoutTimes({ ...workoutTimes, [day]: { ...workoutTimes[day], [name]: entry } });
+  };
   const setWorkoutTime = (day, name, time) => {
     const entry = getWorkoutEntry(day, name);
     updateWorkoutTimes({ ...workoutTimes, [day]: { ...workoutTimes[day], [name]: { ...entry, time } } });
@@ -651,6 +654,7 @@ export default function useWorkoutData() {
     getWorkoutTime,
     getWorkoutDuration,
     setWorkoutTime,
+    setWorkoutEntry,
     setWorkoutDuration,
     straySessions,
     patchSession,
