@@ -1,12 +1,15 @@
 import { Check, CalendarCheck, Dumbbell, Pencil, Route, Timer } from 'lucide-react';
+import mountain from '../assets/summit-mountain.png';
 
 const panel = 'bg-white dark:bg-[#211b34] rounded-3xl border border-gray-200 dark:border-violet-400/15';
 
-// The Swiss coat of arms in the corner of the hero card: a red shield, white cross.
-const SwissShield = () => (
-  <svg viewBox="0 0 100 116" className="absolute right-5 bottom-5 h-24 pointer-events-none drop-shadow-lg" aria-hidden="true">
-    <path d="M4 4 H96 V60 C96 88 76 104 50 113 C24 104 4 88 4 60 Z" fill="#da291c" stroke="#ffffff" strokeWidth="5" strokeLinejoin="round" />
-    <path d="M40 24 H60 V43 H79 V63 H60 V82 H40 V63 H21 V43 H40 Z" fill="#ffffff" />
+// The owner's Summit mountain logo with an outline round it, in one colour
+// (currentColor), so it follows whichever Fitness colour is set.
+const SummitMark = () => (
+  <svg viewBox="-20 -24 680 444" className="hud-mark absolute right-4 bottom-5 w-32 pointer-events-none" aria-hidden="true">
+    <mask id="summit-mountain"><image href={mountain} width="640" height="401" /></mask>
+    <rect width="640" height="401" fill="currentColor" mask="url(#summit-mountain)" />
+    <path d="M-13 409 L156 164 L179 195 L319 -15 L457 189 L482 163 L652 409 Z" fill="none" stroke="currentColor" strokeWidth="9" strokeLinejoin="round" />
   </svg>
 );
 
@@ -14,7 +17,7 @@ const SwissShield = () => (
 export function HeroCard({ eyebrow, title, detail, action }) {
   return (
     <span className="hud-hero relative block overflow-hidden rounded-3xl bg-primary text-on-primary p-5">
-      <SwissShield />
+      <SummitMark />
       <span className="relative flex items-start justify-between gap-3">
         <span className="min-w-0">
           <span className="block text-sm font-semibold">{eyebrow}</span>

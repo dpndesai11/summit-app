@@ -79,3 +79,6 @@ html.dark main .rounded-2xl.dark\:bg-\[\#211b34\] { background-color: color-mix(
     mask-composite: intersect;
   }
 }
+
+/* The Summit mountain on the red Stark card is gold; on other colours it takes the card's text colour. */
+html.dark[data-accent="stark"] .hud-mark { color: #ffc53d; }
