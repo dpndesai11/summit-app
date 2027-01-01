@@ -13,7 +13,7 @@ const Ridge = () => (
 // The bright card that leads the day: what's on, and one button to get going.
 export function HeroCard({ eyebrow, title, detail, action }) {
   return (
-    <span className="relative block overflow-hidden rounded-3xl bg-primary text-on-primary p-5">
+    <span className="hud-hero relative block overflow-hidden rounded-3xl bg-primary text-on-primary p-5">
       <Ridge />
       <span className="relative flex items-start justify-between gap-3">
         <span className="min-w-0">
@@ -56,7 +56,7 @@ export function ProgressCard({ progress, finished = [], onEdit }) {
         <svg viewBox="0 0 200 106" className="w-full" role="img" aria-label={`${progress.percent}% of today’s sets done`}>
           <path d={arc} fill="none" strokeWidth="14" strokeLinecap="round" className="stroke-gray-200 dark:stroke-violet-400/20" />
           {progress.percent > 0 && (
-            <path d={arc} fill="none" strokeWidth="14" strokeLinecap="round" pathLength="100" strokeDasharray={`${progress.percent} 100`} className="stroke-primary" />
+            <path d={arc} fill="none" strokeWidth="14" strokeLinecap="round" pathLength="100" strokeDasharray={`${progress.percent} 100`} className="hud-ring stroke-primary" />
           )}
         </svg>
         <div className="absolute inset-x-0 bottom-0 text-center">

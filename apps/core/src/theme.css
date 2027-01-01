@@ -120,6 +120,8 @@ html[data-fitness="gold"] { --fitness: #8a5a08; --on-fitness: #ffffff; --fitness
 html.dark[data-fitness="gold"] { --fitness: #fbbf24; --on-fitness: #1f1300; --fitness-soft: #3b3012; }
 html[data-fitness="purple"] { --fitness: #6d28d9; --on-fitness: #ffffff; --fitness-soft: #ebe1fa; }
 html.dark[data-fitness="purple"] { --fitness: #b794ff; --on-fitness: #190833; --fitness-soft: #2d273e; }
+html[data-fitness="stark"] { --fitness: #b91c1c; --on-fitness: #ffffff; --fitness-soft: #fbe0e0; }
+html.dark[data-fitness="stark"] { --fitness: #ffc53d; --on-fitness: #1c0f00; --fitness-soft: #3a2b0d; }
 html[data-fitness="mono"] { --fitness: #000000; --on-fitness: #ffffff; --fitness-soft: #dbdbdb; }
 html.dark[data-fitness="mono"] { --fitness: #fafafa; --on-fitness: #0a0a0a; --fitness-soft: #3b3c3d; }
 

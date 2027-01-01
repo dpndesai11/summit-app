@@ -25,7 +25,7 @@ export default function HeatMapCard({ strengthLogs, sessions, library, todayISO 
         <div className="flex gap-1" role="group" aria-label="Time range">
           {RANGES.map(r => (
             <button key={r.id} onClick={() => setRangeId(r.id)} aria-pressed={r.id === rangeId}
-              className={`min-h-[44px] px-3 rounded-full text-sm font-bold ${r.id === rangeId ? 'bg-primary text-on-primary' : 'bg-gray-100 dark:bg-violet-400/10 text-black dark:text-white'}`}>
+              className={`min-h-[44px] whitespace-nowrap px-3 rounded-full text-sm font-bold ${r.id === rangeId ? 'bg-primary text-on-primary' : 'bg-gray-100 dark:bg-violet-400/10 text-black dark:text-white'}`}>
               {r.label}
             </button>
           ))}

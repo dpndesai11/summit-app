@@ -20,8 +20,8 @@ describe('fitness accent', () => {
     expect(normalizeAccent('beige')).toBe(DEFAULT_ACCENT);
     expect(normalizeAccent(null)).toBe(DEFAULT_ACCENT);
   });
-  it('keeps the first four colours, so anything already saved still works, and adds seven more', () => {
-    expect(ACCENTS.map(a => a.id)).toEqual(['volt', 'red', 'orange', 'pink', 'blue', 'ice', 'teal', 'emerald', 'gold', 'purple', 'mono']);
+  it('keeps the first four colours, so anything already saved still works, and adds the later ones', () => {
+    expect(ACCENTS.map(a => a.id)).toEqual(['volt', 'red', 'orange', 'pink', 'blue', 'ice', 'teal', 'emerald', 'gold', 'purple', 'stark', 'mono']);
     ACCENTS.forEach(a => { expect(a.light).toMatch(/^#/); expect(a.dark).toMatch(/^#/); });
   });
   it('reads the default when storage is unavailable', () => {

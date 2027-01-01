@@ -8,6 +8,11 @@ const KEY = 'summit_dark_mode';
 export default function useDarkMode() {
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem(KEY) === 'true');
   useEffect(() => {
+    const on = () => setDarkMode(true);
+    window.addEventListener('summit-dark', on);
+    return () => window.removeEventListener('summit-dark', on);
+  }, []);
+  useEffect(() => {
     localStorage.setItem(KEY, darkMode);
     document.documentElement.classList.toggle('dark', darkMode);
     // Tint the phone's status bar / browser chrome to match the page.
