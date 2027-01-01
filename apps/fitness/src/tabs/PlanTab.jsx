@@ -53,6 +53,14 @@ function ResetWeekSheet({ open, onClose, onApply, options, title }) {
 
 // Plan: a compact week list (tap a day to edit it in a sheet), the workout
 // templates as cards (tap one to edit it in a sheet), and saved routes.
+// "8–14 Feb", or "29 Jan – 4 Feb" across two months.
+const weekRange = (monday) => {
+  const sunday = shiftISO(monday, 6);
+  return monday.slice(5, 7) === sunday.slice(5, 7)
+    ? `${Number(monday.slice(8))}–${formatShortDate(sunday)}`
+    : `${formatShortDate(monday)} – ${formatShortDate(sunday)}`;
+};
+
 export default function PlanTab({ w, openDay, setOpenDay }) {
   const {
     templates, plan, routes, todayName, updatePlan, setBuilderOpen, startEditTemplate,
@@ -85,7 +93,7 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
   const stepWeek = (n) => setPlanWeek(shiftISO(isDefault ? thisMonday : planWeek, 7 * n));
   const weekLabel = isDefault ? 'Default plan'
     : planWeek === thisMonday ? 'This week'
-    : `Week of ${formatShortDate(planWeek)}`;
+    : weekRange(planWeek);
   const resetOptions = isDefault
     ? [
         { id: 'default', label: 'Starter plan', hint: 'Lower / Upper / Lower on Mon, Wed, Fri', plan: DEFAULT_PLAN,
@@ -149,6 +157,8 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
           {DAYS.map(day => {
             const assigned = dayList(plan[day]);
             const isToday = day === todayName && planWeek === thisMonday;
+            // The default plan repeats every week, so only real weeks get dates.
+            const date = isDefault ? null : formatShortDate(shiftISO(planWeek, DAYS.indexOf(day)));
             return (
               <button
                 key={day}
@@ -156,8 +166,9 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
                 aria-label={`Edit ${day}`}
                 className={`w-full flex items-center gap-3 px-4 py-3 min-h-[56px] text-left ${isToday ? 'bg-primary-soft' : ''}`}
               >
-                <span className="w-12 flex-shrink-0">
+                <span className="w-14 flex-shrink-0">
                   <span className={`block text-base text-black dark:text-white ${isToday ? 'font-bold' : 'font-semibold'}`}>{day.slice(0, 3)}</span>
+                  {date && <span className="block text-xs text-black dark:text-white whitespace-nowrap">{date}</span>}
                   {isToday && <span className="block text-xs font-bold text-primary">Today</span>}
                 </span>
                 <span className="flex-1 min-w-0 flex flex-wrap gap-1.5">
