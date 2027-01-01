@@ -65,9 +65,9 @@ html.dark g[data-muscle] { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--
 /* See-through cards, so the mountain reads as one picture behind them.
    Only cards: bottom sheets and the tab bar stay solid. */
 html main .bg-white.rounded-3xl,
-html main .bg-white.rounded-2xl { background-color: rgb(255 255 255 / 0.76); }
+html main .bg-white.rounded-2xl { background-color: rgb(255 255 255 / 0.88); }
 html.dark main .rounded-3xl.dark\:bg-\[\#211b34\],
-html.dark main .rounded-2xl.dark\:bg-\[\#211b34\] { background-color: color-mix(in srgb, var(--surface-raised) 66%, transparent); }
+html.dark main .rounded-2xl.dark\:bg-\[\#211b34\] { background-color: color-mix(in srgb, var(--surface-raised) 84%, transparent); }
 
 /* On wide screens, cover would blow the summits up far too big. */
 @media (min-width: 768px) {
