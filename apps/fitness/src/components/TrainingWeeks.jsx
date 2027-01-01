@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarRange, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { BottomSheet, CollapsibleCard } from '@summit/core';
 import { formatShortDate, toISO } from '../lib/model';
 import { mondayOf } from '../lib/stats';
@@ -24,7 +24,7 @@ export function TypeBadge({ type }) {
 }
 
 // Edit one week: its type, name, km target and a free-text note.
-function WeekSheet({ week, onSave, onDelete, onClose }) {
+export function WeekSheet({ week, onSave, onDelete, onClose }) {
   const [draft, setDraft] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   // Re-seed the form whenever a different week opens.
@@ -73,12 +73,14 @@ function WeekSheet({ week, onSave, onDelete, onClose }) {
           className="w-full min-h-[52px] rounded-xl bg-primary text-on-primary text-base font-bold">
           Save week
         </button>
+        {onDelete && (
         <button
           onClick={() => (confirmDelete ? (onDelete(week.weekStart), close()) : setConfirmDelete(true))}
           className="w-full min-h-[48px] rounded-xl bg-gray-100 dark:bg-violet-400/10 text-base font-semibold text-black dark:text-white flex items-center justify-center gap-2"
         >
           <Trash2 className="w-5 h-5 text-danger" /> {confirmDelete ? 'Tap again to remove this week' : 'Remove week'}
         </button>
+        )}
       </div>
     </BottomSheet>
   );
@@ -158,23 +160,17 @@ function BlockNotes({ block }) {
   );
 }
 
-// "Training weeks" card on the Plan tab: the week list with type, km target vs
-// actual, tap to edit, plus the block's reference notes.
-export default function TrainingWeeks({ w }) {
+// All training weeks, opened from the weekly plan's menu: the list with type, km
+// target vs actual, tap to edit, plan weeks ahead, plus the block's notes.
+export default function TrainingWeeks({ w, open, onClose }) {
   const { trainingWeeks, trainingBlocks, cardioLogs, updateTrainingWeeks, todayISO } = w;
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
-  const current = weekFor(trainingWeeks, todayISO);
   const thisMonday = mondayOf(todayISO);
 
   return (
     <>
-      <CollapsibleCard
-        title="Training weeks"
-        icon={CalendarRange}
-        iconColor="text-primary"
-        badge={current ? WEEK_TYPES[current.type].label : trainingWeeks.length ? `${trainingWeeks.length}` : null}
-      >
+      <BottomSheet open={open} onClose={onClose} title="Training weeks">
         <div className="space-y-2">
           {trainingWeeks.length === 0 && (
             <p className="text-base text-black dark:text-white">Plan weeks ahead and mark which are load, deload or test weeks.</p>
@@ -218,7 +214,7 @@ export default function TrainingWeeks({ w }) {
             {trainingBlocks.map(b => <BlockNotes key={b.id} block={b} />)}
           </div>
         )}
-      </CollapsibleCard>
+      </BottomSheet>
 
       <WeekSheet
         week={editing}

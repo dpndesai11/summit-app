@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { BottomSheet } from '@summit/core';
 import { TYPE_META, cycleExerciseType } from '../lib/exercises';
 import { addToLibrary } from '../lib/library';
 import { DAYS, formatShortDate } from '../lib/model';
-import { dayDate, moveSession, removeSession, saveSession, usesOf } from '../lib/block';
+import { dayDate, moveSession, saveSession, usesOf } from '../lib/block';
 
 const input = 'w-full min-h-[44px] px-3 rounded-xl bg-gray-100 dark:bg-violet-400/10 text-base text-black dark:text-white outline-none focus:ring-2 focus:ring-focus-ring';
 const quiet = 'min-h-[48px] rounded-xl bg-gray-100 dark:bg-violet-400/10 text-base font-bold text-black dark:text-white flex items-center justify-center gap-2';
@@ -16,8 +15,9 @@ const Field = ({ label, ...props }) => (
   </label>
 );
 
-// One dated session: change its exercises, move it or take it off that day.
-export default function SessionSheet({ w, mondays, session, onClose }) {
+// One dated session, shown inside the day's panel: change its exercises or move it
+// (the bin above takes it off).
+export default function SessionEditor({ w, mondays, session, onClose }) {
   const { templates, weekPlans, planFor, updateTemplates, updateWeekPlans, library, updateLibrary,
     getWorkoutEntry, setWorkoutEntry, showToast } = w;
   const { monday, day, name } = session;
@@ -26,7 +26,6 @@ export default function SessionSheet({ w, mondays, session, onClose }) {
   const [adding, setAdding] = useState('');
   const date = dayDate(monday, day);
   const [moveTo, setMoveTo] = useState(date);
-  const [confirmRemove, setConfirmRemove] = useState(false);
   const uses = usesOf(weekPlans, mondays, name);
 
   const patch = (i, p) => setRows(r => r.map((e, j) => (j === i ? { ...e, ...p } : e)));
@@ -67,16 +66,9 @@ export default function SessionSheet({ w, mondays, session, onClose }) {
     showToast(`Moved to ${formatShortDate(moveTo)}`);
     onClose();
   };
-  const remove = () => {
-    if (!confirmRemove) { setConfirmRemove(true); return; }
-    updateWeekPlans({ ...weekPlans, [monday]: removeSession(planFor(monday), day, name) });
-    onClose();
-  };
 
   return (
-    <BottomSheet open onClose={onClose} title={`${day.slice(0, 3)} ${formatShortDate(date)}`}>
-      <div className="space-y-3 pb-2">
-        <div className="text-lg font-bold text-black dark:text-white">{name}</div>
+      <div className="space-y-3 pt-3">
         {rows.map((e, i) => {
           const meta = TYPE_META[e.type] || TYPE_META.weight;
           const Icon = meta.icon;
@@ -129,10 +121,6 @@ export default function SessionSheet({ w, mondays, session, onClose }) {
           <Field label="Move to date" type="date" value={moveTo} min={mondays[0]} onChange={e => setMoveTo(e.target.value)} />
           <button onClick={move} disabled={moveTo === date} className={`${quiet} px-5 disabled:opacity-40`}>Move</button>
         </div>
-        <button onClick={remove} className={`w-full ${quiet}`}>
-          <Trash2 className="w-5 h-5 text-danger" /> {confirmRemove ? 'Tap again to remove' : 'Remove from this day'}
-        </button>
       </div>
-    </BottomSheet>
   );
 }

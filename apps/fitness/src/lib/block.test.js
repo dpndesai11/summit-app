@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { blockMondays, currentBlock, holdWeek, moveSession, pendingCheck, saveSession, usesOf } from './block';
+import { copyWeek, blockMondays, currentBlock, holdWeek, moveSession, pendingCheck, saveSession, usesOf } from './block';
 
 const block = { start: '2027-01-01', end: '2027-02-11', progressWeeks: ['2027-01-18'], checks: {} };
 const week = (thu, fri) => ({ Thursday: [thu], Friday: fri ? [fri] : [] });
@@ -41,5 +41,15 @@ describe('block', () => {
     const next = moveSession(plans, m => plans[m], { monday: '2027-01-11', day: 'Friday' }, { monday: '2027-01-18', day: 'Saturday' }, 'L1');
     expect(next['2027-01-11'].Friday).toEqual([]);
     expect(next['2027-01-18'].Saturday).toEqual(['L1']);
+  });
+});
+
+describe('copyWeek', () => {
+  it('gives the chosen weeks the same sessions and leaves the others alone', () => {
+    const plans = { a: { Monday: ['Run'] }, c: { Monday: ['Swim'] } };
+    const next = copyWeek(plans, (m) => plans[m], 'a', ['b']);
+    expect(next.b).toEqual({ Monday: ['Run'] });
+    expect(next.c).toEqual({ Monday: ['Swim'] });
+    expect(plans.b).toBeUndefined();
   });
 });

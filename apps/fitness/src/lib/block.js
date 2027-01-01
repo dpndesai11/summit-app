@@ -90,3 +90,9 @@ export const moveSession = (weekPlans, planFor, from, to, name) => {
   next[to.monday] = addSession(next[to.monday] || planFor(to.monday), to.day, name);
   return next;
 };
+
+// Give each of the chosen weeks the same sessions as `from`.
+export const copyWeek = (weekPlans, planFor, from, targets) => {
+  const source = planFor(from);
+  return targets.reduce((next, monday) => ({ ...next, [monday]: { ...source } }), { ...weekPlans });
+};

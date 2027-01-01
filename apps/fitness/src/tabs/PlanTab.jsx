@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Ellipsis, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Ellipsis, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { CollapsibleCard } from '@summit/core';
 import { BottomSheet } from '@summit/core';
 import DaySheet from '../components/DaySheet';
-import SessionSheet from '../components/SessionSheet';
+import CopyWeekSheet from '../components/CopyWeekSheet';
 import { blockMondays, currentBlock } from '../lib/block';
 import RouteThumb from '../components/RouteThumb';
 import TemplateSheet from '../components/TemplateSheet';
 import ExerciseLibrary from '../components/ExerciseLibrary';
-import TrainingWeeks, { TypeBadge } from '../components/TrainingWeeks';
+import TrainingWeeks, { TypeBadge, WeekSheet } from '../components/TrainingWeeks';
 import BlockBanner from '../components/BlockBanner';
 import { mondayOf } from '../lib/stats';
-import { shiftISO, weekFor } from '../lib/training';
+import { actualKm, removeWeek, shiftISO, upsertWeeks, weekFor } from '../lib/training';
 import { DAYS, DEFAULT_PLAN, REST_WEEK, dayList, formatShortDate } from '../lib/model';
 import { parseExercise } from '../lib/exercises';
 import { routeDistanceKm } from '../lib/geo';
@@ -27,7 +27,7 @@ function ResetWeekSheet({ open, onClose, onApply, options, title }) {
       {!chosen ? (
         <div className="space-y-2 pb-2">
           {options.map(o => (
-            <button key={o.id} onClick={() => setPending(o.id)}
+            <button key={o.id} onClick={() => (o.run ? (close(), o.run()) : setPending(o.id))}
               className="w-full text-left min-h-[56px] px-4 py-2 rounded-xl border border-gray-200 dark:border-violet-400/15 text-black dark:text-white">
               <span className="block text-base font-bold">{o.label}</span>
               <span className="block text-sm">{o.hint}</span>
@@ -65,11 +65,13 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
   const {
     templates, plan, routes, todayName, updatePlan, setBuilderOpen, startEditTemplate,
     setPlannerOpen, deleteRoute, startEditRoute, planWeek, setPlanWeek, weekPlans, trainingWeeks, todayISO,
-    planFor, defaultPlan, updateWeekPlans, resetViewedWeekToDefault,
+    planFor, defaultPlan, updateWeekPlans, resetViewedWeekToDefault, updateTrainingWeeks, cardioLogs,
   } = w;
   const [resetOpen, setResetOpen] = useState(false);
   const isDefault = planWeek === 'default';
-  const [session, setSession] = useState(null);
+  const [editingWeek, setEditingWeek] = useState(null);
+  const [weeksOpen, setWeeksOpen] = useState(false);
+  const [copyFrom, setCopyFrom] = useState(null);
   const block = currentBlock(w.trainingBlocks, todayISO);
   // Dates a session can be moved to, or share a workout with.
   const mondays = isDefault ? [] : [...new Set([
@@ -77,15 +79,10 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
     shiftISO(planWeek, -7), planWeek, shiftISO(planWeek, 7),
   ])].sort();
   // The default plan has no date, so it edits the workout itself.
-  const editSession = (name) => {
-    const day = openDay;
+  const editTemplate = (name) => {
     setOpenDay(null);
-    if (isDefault) {
-      const t = templates.find(x => x.name === name);
-      if (t) startEditTemplate(t);
-    } else {
-      setSession({ monday: planWeek, day, name });
-    }
+    const t = templates.find(x => x.name === name);
+    if (t) startEditTemplate(t);
   };
   const thisMonday = mondayOf(todayISO);
   const viewedWeek = isDefault ? null : weekFor(trainingWeeks, planWeek);
@@ -109,6 +106,12 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
         { id: 'rest', label: 'Make it a rest week', hint: 'Clears every day', plan: REST_WEEK,
           confirm: 'This clears every session in this week.', cta: 'Clear week' },
       ].filter(Boolean);
+  const weekOptions = [
+    !isDefault && { id: 'copyto', label: 'Copy this week to…', hint: 'Pick which weeks get the same plan', run: () => setCopyFrom(planWeek) },
+    { id: 'weeks', label: 'All training weeks', hint: 'Plan weeks ahead, targets and block notes', run: () => setWeeksOpen(true) },
+    ...resetOptions,
+  ].filter(Boolean);
+  const km = isDefault ? 0 : actualKm(cardioLogs, planWeek);
   const applyReset = (o) => {
     if (o.action === 'default') resetViewedWeekToDefault();
     else if (o.action === 'copy') updateWeekPlans({ ...weekPlans, [planWeek]: planFor(shiftISO(planWeek, -7)) });
@@ -118,19 +121,26 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
   return (
     <div className="space-y-6">
       <BlockBanner w={w} onEditWeek={() => setPlanWeek(thisMonday)} />
-      <TrainingWeeks w={w} />
-
       {/* One card: the week picker sits on the days it controls. */}
       <section className="bg-white dark:bg-[#211b34] rounded-2xl border border-gray-200 dark:border-violet-400/15 overflow-hidden">
         <div className="flex items-start gap-2 pl-4 pr-2 pt-2">
           <div className="flex-1 min-w-0 pt-1">
             <h2 className="text-lg font-bold text-black dark:text-white">Weekly plan</h2>
             <div className="text-sm text-black dark:text-white flex items-center gap-2 flex-wrap">
-              {viewedWeek && <TypeBadge type={viewedWeek.type} />}
+              {!isDefault && (
+                <button
+                  onClick={() => setEditingWeek(viewedWeek || { weekStart: planWeek, type: 'load', label: '', targetKm: null, note: '' })}
+                  aria-label="Change the week type"
+                  className="min-h-[36px] px-2.5 rounded-full bg-gray-100 dark:bg-violet-400/10 flex items-center gap-1.5">
+                  {viewedWeek ? <TypeBadge type={viewedWeek.type} /> : <span className="text-sm font-bold">Set week type</span>}
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              )}
+              {viewedWeek?.targetKm ? <span className="tabular-nums">{Math.round(km * 10) / 10} / {viewedWeek.targetKm} km</span> : null}
               {isDefault ? 'Used by weeks without their own plan' : hasOwnPlan ? 'Its own plan' : 'Following the default plan'}
             </div>
           </div>
-          <button onClick={() => setResetOpen(true)} aria-label="Replace the weekly plan"
+          <button onClick={() => setResetOpen(true)} aria-label="Week options"
             className="w-11 h-11 flex items-center justify-center text-black dark:text-white">
             <Ellipsis className="w-6 h-6" />
           </button>
@@ -267,12 +277,20 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
         )}
       </CollapsibleCard>
 
-      <DaySheet w={w} day={openDay} onClose={() => setOpenDay(null)} onEdit={editSession} />
-      {session && <SessionSheet key={`${session.monday}-${session.day}-${session.name}`} w={w} mondays={mondays} session={session} onClose={() => setSession(null)} />}
+      <DaySheet key={`${planWeek}-${openDay}`} w={w} day={openDay} monday={isDefault ? null : planWeek} mondays={mondays}
+        onClose={() => setOpenDay(null)} onEditTemplate={editTemplate} />
+      <TrainingWeeks w={w} open={weeksOpen} onClose={() => setWeeksOpen(false)} />
+      <WeekSheet
+        week={editingWeek}
+        onClose={() => setEditingWeek(null)}
+        onSave={(next) => updateTrainingWeeks(upsertWeeks(trainingWeeks, [next]))}
+        onDelete={editingWeek && weekFor(trainingWeeks, editingWeek.weekStart) ? (start) => updateTrainingWeeks(removeWeek(trainingWeeks, start)) : null}
+      />
+      {copyFrom && <CopyWeekSheet w={w} from={copyFrom} onClose={() => setCopyFrom(null)} />}
       <TemplateSheet w={w} />
       <ExerciseLibrary w={w} />
 
-      <ResetWeekSheet open={resetOpen} onClose={() => setResetOpen(false)} onApply={applyReset} options={resetOptions} title={isDefault ? 'Replace the default plan' : 'Change this week’s plan'} />
+      <ResetWeekSheet open={resetOpen} onClose={() => setResetOpen(false)} onApply={applyReset} options={weekOptions} title={isDefault ? 'Default plan' : 'This week’s plan'} />
     </div>
   );
 }
