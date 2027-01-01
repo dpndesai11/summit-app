@@ -1,0 +1,55 @@
+/* The heads-up display style, for every Fitness colour: squared panels, uppercase
+   Rajdhani headings, a faint targeting grid, and in dark mode thin glowing lines in
+   the chosen colour (--hud). "Stark" adds reactor-blue lines and a red day card.
+   Our own drawing only: no film logos or artwork. */
+html:root {
+  --hud: var(--primary);
+  --font-display: "Rajdhani", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-xl: 0.375rem; --radius-2xl: 0.5rem; --radius-3xl: 0.625rem;
+}
+html.dark {
+  --surface: color-mix(in srgb, var(--primary) 4%, #05070c);
+  --surface-raised: color-mix(in srgb, var(--primary) 5%, #0b101a);
+  --surface-sunken: color-mix(in srgb, var(--primary) 8%, #131a27);
+  --border: color-mix(in srgb, var(--hud) 28%, #131a27);
+  --border-strong: color-mix(in srgb, var(--hud) 55%, #4b5563);
+  --color-violet-400: var(--hud);
+  background-color: var(--surface);
+}
+html.dark[data-accent="stark"] { --hud: #5fe6ff; }
+
+/* Headings */
+html h1, html h2, html h3, html .font-display { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+html.dark h1 { text-shadow: 0 0 18px color-mix(in srgb, var(--hud) 55%, transparent); }
+
+/* Targeting grid behind everything */
+html .bg-\[\#f7f7f5\] {
+  background-image:
+    radial-gradient(90% 40% at 50% 0%, color-mix(in srgb, var(--hud) 12%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--hud) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--hud) 6%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+html.dark .dark\:bg-\[\#14101f\] { background-color: var(--surface); }
+
+/* Glass panels with a lit edge */
+html.dark .dark\:bg-\[\#211b34\] {
+  background-color: var(--surface-raised);
+  border-color: color-mix(in srgb, var(--hud) 28%, transparent);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--hud) 6%, transparent), 0 0 14px color-mix(in srgb, var(--hud) 7%, transparent);
+}
+
+/* The day's card */
+html.dark .hud-hero { box-shadow: 0 0 22px color-mix(in srgb, var(--primary) 30%, transparent); }
+html.dark[data-accent="stark"] .hud-hero {
+  background: linear-gradient(135deg, #b3121f, #6d0712 70%);
+  color: #ffffff;
+  border: 1px solid #ffc53d;
+  box-shadow: 0 0 22px rgb(255 77 77 / 0.28);
+}
+html.dark[data-accent="stark"] .hud-hero .bg-on-primary { background: #ffc53d; color: #1c0f00; }
+
+/* Glowing progress ring, and body diagrams that read as a hologram */
+html.dark .hud-ring { stroke: var(--hud); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hud) 90%, transparent)); }
+html.dark g[stroke-width="1.2"] { fill: color-mix(in srgb, var(--hud) 7%, transparent); stroke: color-mix(in srgb, var(--hud) 60%, transparent); }
+html.dark g[data-muscle] { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--primary) 35%, transparent)); }

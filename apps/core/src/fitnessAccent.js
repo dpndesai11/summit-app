@@ -23,7 +23,7 @@ export const ACCENTS = [
   { id: 'emerald', label: 'Emerald', light: '#047857', dark: '#34d399' },
   { id: 'gold', label: 'Gold', light: '#8a5a08', dark: '#fbbf24' },
   { id: 'purple', label: 'Purple', light: '#6d28d9', dark: '#b794ff' },
-  { id: 'stark', label: 'Stark HUD (dark)', light: '#b91c1c', dark: '#ffc53d' },
+  { id: 'stark', label: 'Stark red + gold', light: '#b91c1c', dark: '#ffc53d' },
   { id: 'mono', label: 'Black + white', light: '#000000', dark: '#fafafa' },
 ];
 
