@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { muscleLoad, levelFor, formatScore } from './heat';
+import { groupScores, muscleLoad, levelFor, formatScore } from './heat';
 
 const library = [{ id: '1', name: 'Bench', type: 'weight', aliases: [], muscles: { primary: ['chest'], secondary: ['triceps'] } }];
 const log = (date, n, exercise = 'Bench') => ({ date, exercise, setDetails: Array(n).fill({ reps: 8, weight: 40 }) });
@@ -30,5 +30,15 @@ describe('levelFor', () => {
   });
   it('words the score', () => {
     expect([formatScore(1), formatScore(2.5)]).toEqual(['1 set', '2.5 sets']);
+  });
+});
+
+describe('groupScores', () => {
+  it('gives eight groups, each scored by its most-worked muscle', () => {
+    const groups = groupScores({ lats: { score: 6 }, traps: { score: 2 }, chest: { score: 4 } });
+    expect(groups).toHaveLength(8);
+    expect(groups.find(g => g.label === 'Back').score).toBe(6);
+    expect(groups.find(g => g.label === 'Chest').score).toBe(4);
+    expect(groups.find(g => g.label === 'Arms').score).toBe(0);
   });
 });

@@ -54,3 +54,20 @@ export const muscleLoad = (strengthLogs, sessions, library, todayISO, days) => {
 };
 
 export const formatScore = (n) => `${Number.isInteger(n) ? n : n.toFixed(1)} ${n === 1 ? 'set' : 'sets'}`;
+
+// The eight points of the octagon, clockwise from the top. A group scores what
+// its most-worked muscle scored, so it agrees with the shading on the body.
+export const GROUPS = [
+  { label: 'Chest', muscles: ['chest'] },
+  { label: 'Shoulders', muscles: ['shoulders', 'reardelts'] },
+  { label: 'Arms', muscles: ['biceps', 'triceps', 'forearms'] },
+  { label: 'Core', muscles: ['abs', 'obliques'] },
+  { label: 'Hams', muscles: ['hamstrings', 'calves'] },
+  { label: 'Quads', muscles: ['quads'] },
+  { label: 'Glutes', muscles: ['glutes', 'hips'] },
+  { label: 'Back', muscles: ['lats', 'midback', 'traps', 'lowback'] },
+];
+
+export const groupScores = (load) => GROUPS.map(g => ({
+  label: g.label, score: Math.max(0, ...g.muscles.map(m => load[m]?.score || 0)),
+}));

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { MUSCLES } from '../lib/muscles';
-import { RANGES, STEPS, levelFor, muscleLoad, formatScore } from '../lib/heat';
+import { RANGES, STEPS, levelFor, muscleLoad, formatScore, groupScores } from '../lib/heat';
 import { HeatBody } from './MuscleMap';
+import Octagon from './Octagon';
 import { HEAT } from './heatShades';
 
 // The top of Today: the body shaded by how much each muscle has been trained.
@@ -33,6 +34,7 @@ export default function HeatMapCard({ strengthLogs, sessions, library, todayISO 
       </div>
 
       <HeatBody levels={levels} label={summary} onPick={(id) => { setPicked(id); setAll(true); }} className="mt-3" />
+      <Octagon groups={groupScores(load)} weeks={range.weeks} />
 
       {all && (<>
       <div className="flex items-center justify-center gap-2 mt-2 text-sm text-black dark:text-white" aria-hidden="true">
