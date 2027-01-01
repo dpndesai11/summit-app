@@ -112,42 +112,40 @@ export default function PlanTab({ w, openDay, setOpenDay }) {
       <BlockBanner w={w} onEditWeek={() => setPlanWeek(thisMonday)} />
       <TrainingWeeks w={w} />
 
-      <section>
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-lg font-bold text-black dark:text-white">Weekly plan</h2>
-          <button onClick={() => setResetOpen(true)} aria-label="Replace the weekly plan"
-            className="w-11 h-11 -mr-2 flex items-center justify-center text-black dark:text-white">
-            <Ellipsis className="w-6 h-6" />
-          </button>
-        </div>
-        <div className="flex items-center gap-1 mb-2">
-          <button onClick={() => stepWeek(-1)} aria-label="Previous week"
-            className="w-11 h-11 flex items-center justify-center rounded-xl text-black dark:text-white active:bg-primary-soft">
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-          <div className="flex-1 min-w-0 text-center">
-            <div className="text-base font-bold text-black dark:text-white truncate">{weekLabel}</div>
-            <div className="text-sm text-black dark:text-white flex items-center justify-center gap-2 flex-wrap">
+      {/* One card: the week picker sits on the days it controls. */}
+      <section className="bg-white dark:bg-[#211b34] rounded-2xl border border-gray-200 dark:border-violet-400/15 overflow-hidden">
+        <div className="flex items-start gap-2 pl-4 pr-2 pt-2">
+          <div className="flex-1 min-w-0 pt-1">
+            <h2 className="text-lg font-bold text-black dark:text-white">Weekly plan</h2>
+            <div className="text-sm text-black dark:text-white flex items-center gap-2 flex-wrap">
               {viewedWeek && <TypeBadge type={viewedWeek.type} />}
               {isDefault ? 'Used by weeks without their own plan' : hasOwnPlan ? 'Its own plan' : 'Following the default plan'}
             </div>
           </div>
+          <button onClick={() => setResetOpen(true)} aria-label="Replace the weekly plan"
+            className="w-11 h-11 flex items-center justify-center text-black dark:text-white">
+            <Ellipsis className="w-6 h-6" />
+          </button>
+        </div>
+        <div className="flex items-center gap-1 px-1 py-2 border-b border-gray-200 dark:border-violet-400/15">
+          <button onClick={() => stepWeek(-1)} aria-label="Previous week"
+            className="w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-xl text-black dark:text-white active:bg-primary-soft">
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          <button onClick={() => setPlanWeek(thisMonday)} aria-pressed={!isDefault}
+            className={`flex-1 min-w-0 min-h-[44px] rounded-xl text-sm font-bold text-black dark:text-white truncate ${!isDefault ? 'bg-primary-soft border-2 border-primary' : 'bg-gray-100 dark:bg-violet-400/10'}`}>
+            {isDefault ? 'This week' : weekLabel}
+          </button>
+          <button onClick={() => setPlanWeek('default')} aria-pressed={isDefault}
+            className={`flex-1 min-w-0 min-h-[44px] rounded-xl text-sm font-bold text-black dark:text-white truncate ${isDefault ? 'bg-primary-soft border-2 border-primary' : 'bg-gray-100 dark:bg-violet-400/10'}`}>
+            Default plan
+          </button>
           <button onClick={() => stepWeek(1)} aria-label="Next week"
-            className="w-11 h-11 flex items-center justify-center rounded-xl text-black dark:text-white active:bg-primary-soft">
+            className="w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-xl text-black dark:text-white active:bg-primary-soft">
             <ChevronRight className="w-6 h-6" />
           </button>
         </div>
-        <div className="flex gap-2 mb-2">
-          <button onClick={() => setPlanWeek(thisMonday)} aria-pressed={planWeek === thisMonday}
-            className={`flex-1 min-h-[44px] rounded-xl text-sm font-bold text-black dark:text-white ${planWeek === thisMonday ? 'bg-primary-soft border-2 border-primary' : 'bg-gray-100 dark:bg-violet-400/10'}`}>
-            This week
-          </button>
-          <button onClick={() => setPlanWeek('default')} aria-pressed={isDefault}
-            className={`flex-1 min-h-[44px] rounded-xl text-sm font-bold text-black dark:text-white ${isDefault ? 'bg-primary-soft border-2 border-primary' : 'bg-gray-100 dark:bg-violet-400/10'}`}>
-            Default plan
-          </button>
-        </div>
-        <div className="bg-white dark:bg-[#211b34] rounded-2xl border border-gray-200 dark:border-violet-400/15 divide-y divide-gray-100 dark:divide-violet-400/15 overflow-hidden">
+        <div className="divide-y divide-gray-100 dark:divide-violet-400/15">
           {DAYS.map(day => {
             const assigned = dayList(plan[day]);
             const isToday = day === todayName && planWeek === thisMonday;
