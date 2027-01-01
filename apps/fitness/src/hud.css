@@ -73,3 +73,41 @@ html.dark main .rounded-2xl.dark\:bg-\[\#211b34\] { background-color: color-mix(
 @media (min-width: 768px) {
   html .bg-\[\#f7f7f5\]::before { -webkit-mask-size: 900px auto; mask-size: 900px auto; }
 }
+
+/* The page title ("Hi Darsh"): heavy, slanted and metallic, with a hard shadow
+   and a slashed bar under it. */
+html:root header h1 {
+  font-family: "Exo 2", "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  font-size: 2.75rem;
+  line-height: 1;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  padding: 0 0.2em 0.35rem 0;
+  position: relative;
+  text-shadow: none;
+  color: transparent;
+  background: linear-gradient(180deg, #111827 0 48%, var(--primary) 52% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(3px 3px 0 color-mix(in srgb, var(--primary) 28%, transparent));
+}
+html.dark:root header h1 {
+  background-image: linear-gradient(180deg, #ffffff 0 46%, color-mix(in srgb, var(--primary) 35%, #ffffff) 50%, var(--primary) 100%);
+  filter: drop-shadow(3px 3px 0 color-mix(in srgb, var(--primary) 45%, #000000))
+    drop-shadow(0 0 14px color-mix(in srgb, var(--hud) 55%, transparent));
+}
+html.dark[data-accent="stark"]:root header h1 {
+  filter: drop-shadow(3px 3px 0 #8f0d18) drop-shadow(0 0 14px rgb(95 230 255 / 0.5));
+}
+html:root header h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 5px;
+  transform: skewX(-35deg);
+  background: linear-gradient(90deg, var(--primary) 0 62%, transparent 62% 66%, var(--primary) 66% 74%,
+    transparent 74% 78%, var(--primary) 78% 84%, transparent 84%);
+}
