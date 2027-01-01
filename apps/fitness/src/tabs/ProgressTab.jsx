@@ -1,84 +1,76 @@
 import { useState } from 'react';
-import { Activity, Pencil, ChevronDown, ChevronRight, Dumbbell, Download, Gauge, Route, Search, Timer, Trash2, Trophy } from 'lucide-react';
+import { Activity, Pencil, ChevronDown, ChevronRight, Dumbbell, Download, Search, Trash2, Trophy } from 'lucide-react';
 import { CollapsibleCard } from '@summit/core';
-import { formatSwiss, toISO } from '../lib/model';
+import { formatShortDate, formatSwiss, toISO } from '../lib/model';
 import { parseExercise } from '../lib/exercises';
 import { downloadFitnessCsv } from '../lib/exportCsv';
 import {
-  exerciseSummaries, expandLogSets, formatPace, groupByDate, logSetCount, logType, prBadgeFor, runSeries, runSummary, weeklyAggregates,
+  exerciseSummaries, expandLogSets, groupByDate, logSetCount, logType, prBadgeFor,
 } from '../lib/stats';
 import EditableSetRow from '../components/EditableSetRow';
 import ExerciseSheet from '../components/ExerciseSheet';
-import RunPaceChart from '../components/RunPaceChart';
 import Sparkline from '../components/Sparkline';
-import StatCard from '../components/StatCard';
 import { workoutGroups } from '../lib/completion';
-import { WeekActivity } from '../components/TodayDashboard';
-import { weekStats } from '../lib/today';
 import ConsistencyMap from '../components/ConsistencyMap';
 import { CONSISTENCY_WEEKS } from '../lib/consistency';
 import WeeklyBars from '../components/WeeklyBars';
+import { recentRecords, weeklyLifting } from '../lib/lifting';
 
 const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 const card = 'bg-white dark:bg-[#211b34] rounded-2xl border border-gray-200 dark:border-violet-400/15';
 
-// Progress: lifetime numbers, a weekly chart, a trend line for every exercise
-// you've logged, the consistency heatmap, and the full editable log history.
+// Progress: built only from what you record when lifting (sets, reps, weight,
+// holds): this week, latest records, every exercise, weekly totals and history.
 export default function ProgressTab({ w, onRecall }) {
   const {
     strengthLogs, statsLogs, cardioLogs, expandedLogId, setExpandedLogId, updateStrengthLogs, updateCardioLogs,
-    updateLogSet, deleteLogSet, totalVolume, totalCardioMin, trainingWeeks, templates, recallWorkout,
+    updateLogSet, deleteLogSet, templates, recallWorkout, todayISO,
   } = w;
   const [query, setQuery] = useState('');
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState(null);
 
-  const weeks = weeklyAggregates(strengthLogs, cardioLogs, 10).map(wk => {
-    const planned = trainingWeeks.find(t => t.weekStart === wk.weekStart);
-    return planned ? { ...wk, type: planned.type, targetKm: planned.targetKm } : wk;
-  });
-  const runs = runSeries(cardioLogs);
-  const runInfo = runSummary(runs);
-  const runById = Object.fromEntries(runs.map(r => [r.id, r]));
+  const weeks = weeklyLifting(statsLogs, todayISO);
+  const thisWeek = weeks[weeks.length - 1];
+  const lastWeek = weeks[weeks.length - 2];
   const summaries = exerciseSummaries(statsLogs);
   const statsById = Object.fromEntries(statsLogs.map(l => [l.id, l]));
   const q = query.trim().toLowerCase();
   const filtered = q ? summaries.filter(s => parseExercise(s.exercise).label.toLowerCase().includes(q)) : summaries;
   const visible = showAll || q ? filtered : filtered.slice(0, 6);
   const selectedSummary = summaries.find(s => s.exercise === selected) || null;
+  const records = recentRecords(summaries);
 
   return (
     <div className="space-y-6">
-      <WeekActivity stats={weekStats(strengthLogs, cardioLogs, toISO(new Date()))} />
-
-      <div className="flex gap-2">
-        <StatCard icon={Dumbbell} label="Lifted" value={`${(totalVolume / 1000).toFixed(1)}t`} sub="lifetime" />
-        <StatCard icon={Timer} label="Cardio" value={`${totalCardioMin}m`} sub="lifetime" />
-      </div>
-
-      <button
-        onClick={() => downloadFitnessCsv(strengthLogs, cardioLogs, `summit-fitness-${toISO(new Date())}.csv`)}
-        disabled={strengthLogs.length === 0 && cardioLogs.length === 0}
-        className="w-full min-h-[48px] rounded-xl text-base font-semibold text-black dark:text-white bg-gray-100 dark:bg-violet-400/10 disabled:opacity-40 flex items-center justify-center gap-2"
-      >
-        <Download className="w-5 h-5" /> Export CSV
-      </button>
-
       <section>
-        <h2 className="text-lg font-bold text-black dark:text-white mb-2">Last 10 weeks</h2>
-        <WeeklyBars weeks={weeks} />
+        <h2 className="text-lg font-bold text-black dark:text-white mb-2">This week</h2>
+        <div className="grid grid-cols-2 gap-2">
+          {[['Sets', 'sets'], ['Reps', 'reps'], ['Kg lifted', 'volume'], ['Days lifted', 'days']].map(([label, key]) => (
+            <div key={key} className={`${card} px-4 py-3`}>
+              <div className="text-sm font-semibold text-black dark:text-white">{label}</div>
+              <div className="text-3xl font-display font-extrabold text-black dark:text-white tabular-nums">{Math.round(thisWeek[key]).toLocaleString('en-GB')}</div>
+              <div className="text-sm text-black dark:text-white tabular-nums">last week {Math.round(lastWeek[key]).toLocaleString('en-GB')}</div>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {runs.length > 0 && (
+      {records.length > 0 && (
         <section>
-          <h2 className="text-lg font-bold text-black dark:text-white mb-2">Running</h2>
-          <div className="flex gap-2 mb-2">
-            <StatCard icon={Route} label="Total" value={Math.round(runInfo.totalKm)} sub={`km · ${runInfo.count} runs`} />
-            <StatCard icon={Trophy} tone="achievement" label="Longest" value={fmt(runInfo.longest)} sub="km, one run" />
-            <StatCard icon={Gauge} label="Pace" value={formatPace(runInfo.bestPace)} sub="best min/km" />
-          </div>
-          <div className={`${card} p-4`}>
-            <RunPaceChart runs={runs} />
+          <h2 className="text-lg font-bold text-black dark:text-white mb-2">Latest records</h2>
+          <div className={`${card} divide-y divide-gray-100 dark:divide-violet-400/15 overflow-hidden`}>
+            {records.map(r => (
+              <button key={`${r.exercise}-${r.date}`} onClick={() => setSelected(r.exercise)}
+                className="w-full flex items-center gap-3 px-4 min-h-[56px] text-left text-black dark:text-white">
+                <Trophy className="w-5 h-5 text-accent-ink flex-shrink-0" aria-hidden="true" />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-base font-semibold truncate">{parseExercise(r.exercise).label}</span>
+                  <span className="block text-sm">{formatShortDate(r.date)}</span>
+                </span>
+                <span className="text-lg font-bold tabular-nums">{fmt(r.value)}{r.unit}</span>
+              </button>
+            ))}
           </div>
         </section>
       )}
@@ -140,11 +132,16 @@ export default function ProgressTab({ w, onRecall }) {
         )}
       </section>
 
+      <section>
+        <h2 className="text-lg font-bold text-black dark:text-white mb-2">Last 10 weeks</h2>
+        <WeeklyBars weeks={weeks} />
+      </section>
+
       <CollapsibleCard title="Consistency" badge={`last ${CONSISTENCY_WEEKS} weeks`}>
         <ConsistencyMap strengthLogs={strengthLogs} cardioLogs={cardioLogs} />
       </CollapsibleCard>
 
-      <CollapsibleCard title="Strength log" icon={Dumbbell} iconColor="text-primary" badge={strengthLogs.length > 0 ? `${strengthLogs.length}` : null}>
+      <CollapsibleCard title="Lift history" icon={Dumbbell} iconColor="text-primary" badge={strengthLogs.length > 0 ? `${strengthLogs.length}` : null}>
         {strengthLogs.length === 0 ? (
           <p className="text-base text-black dark:text-white text-center py-2">No lifts logged yet.</p>
         ) : (
@@ -232,23 +229,8 @@ export default function ProgressTab({ w, onRecall }) {
                 <div className="space-y-1.5">
                   {logs.map(l => (
                     <div key={l.id} className="flex items-center justify-between gap-2 bg-gray-50 dark:bg-violet-400/5 rounded-xl px-3 min-h-[48px]">
-                      <span className="min-w-0">
-                        <span className="block text-base font-semibold text-black dark:text-white">{l.activity}</span>
-                        {runById[l.id]?.pace != null && (
-                          <span className="block text-sm text-black dark:text-white tabular-nums">{formatPace(runById[l.id].pace)} /km</span>
-                        )}
-                      </span>
+                      <span className="min-w-0 text-base font-semibold text-black dark:text-white">{l.activity}</span>
                       <span className="flex items-center gap-2">
-                        {runById[l.id]?.isLongest && (
-                          <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-accent-ink/15 text-black dark:text-white flex items-center gap-1">
-                            <Trophy className="w-3.5 h-3.5 text-accent-ink" /> Longest
-                          </span>
-                        )}
-                        {runById[l.id]?.isBestPace && (
-                          <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-accent-ink/15 text-black dark:text-white flex items-center gap-1">
-                            <Trophy className="w-3.5 h-3.5 text-accent-ink" /> Best pace
-                          </span>
-                        )}
                         <span className="text-base text-black dark:text-white tabular-nums">
                           {l.duration}min{l.distance ? ` · ${l.distance}km` : ''}
                         </span>
@@ -267,7 +249,15 @@ export default function ProgressTab({ w, onRecall }) {
         )}
       </CollapsibleCard>
 
-      <ExerciseSheet summary={selectedSummary} onClose={() => setSelected(null)} />
+      <button
+        onClick={() => downloadFitnessCsv(strengthLogs, cardioLogs, `summit-fitness-${toISO(new Date())}.csv`)}
+        disabled={strengthLogs.length === 0 && cardioLogs.length === 0}
+        className="w-full min-h-[48px] rounded-xl text-base font-semibold text-black dark:text-white bg-gray-100 dark:bg-violet-400/10 disabled:opacity-40 flex items-center justify-center gap-2"
+      >
+        <Download className="w-5 h-5" /> Export CSV
+      </button>
+
+      <ExerciseSheet summary={selectedSummary} logs={statsLogs} onClose={() => setSelected(null)} />
     </div>
   );
 }

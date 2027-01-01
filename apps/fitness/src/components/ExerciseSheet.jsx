@@ -2,13 +2,15 @@ import { BottomSheet } from '@summit/core';
 import TrendChart from './TrendChart';
 import { parseExercise } from '../lib/exercises';
 import { formatShortDate } from '../lib/model';
+import { recordedDays } from '../lib/lifting';
 
 const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 
 // One exercise's history: its trend line, best / latest / sessions, and its most
 // recent days. `summary` is one entry from exerciseSummaries(); null closes it.
-export default function ExerciseSheet({ summary, onClose }) {
-  const recent = summary ? [...summary.series].reverse().slice(0, 8) : [];
+export default function ExerciseSheet({ summary, logs, onClose }) {
+  const recent = summary ? recordedDays(summary.exercise, logs).slice(0, 8) : [];
+  const records = new Set((summary?.series || []).filter(p => p.isPR).map(p => p.date));
   return (
     <BottomSheet open={Boolean(summary)} onClose={onClose} title={summary ? parseExercise(summary.exercise).label : ''}>
       {summary && (
@@ -35,14 +37,12 @@ export default function ExerciseSheet({ summary, onClose }) {
           )}
 
           <div>
-            <h3 className="text-base font-bold text-black dark:text-white mb-1">Recent days</h3>
+            <h3 className="text-base font-bold text-black dark:text-white mb-1">What you logged</h3>
             <ul className="divide-y divide-gray-100 dark:divide-violet-400/15">
-              {recent.map(p => (
-                <li key={p.date} className="flex items-center justify-between min-h-[44px] text-base text-black dark:text-white">
-                  <span>{formatShortDate(p.date)}</span>
-                  <span className="font-semibold tabular-nums">
-                    {fmt(p.value)}{p.unit}{p.isPR ? ' · PR' : ''}
-                  </span>
+              {recent.map(d => (
+                <li key={d.date} className="py-2.5 text-base text-black dark:text-white">
+                  <span className="block text-sm">{formatShortDate(d.date)}{records.has(d.date) ? ' · PR' : ''}</span>
+                  <span className="block font-semibold tabular-nums">{d.sets.join(', ')}</span>
                 </li>
               ))}
             </ul>

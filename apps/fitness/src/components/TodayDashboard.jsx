@@ -1,4 +1,4 @@
-import { Check, CalendarCheck, Dumbbell, Pencil, Route, Timer } from 'lucide-react';
+import { Check, Dumbbell, Pencil } from 'lucide-react';
 import mountain from '../assets/summit-mountain.png';
 
 const panel = 'bg-white dark:bg-[#211b34] rounded-3xl border border-gray-200 dark:border-violet-400/15';
@@ -38,8 +38,6 @@ export function HeroCard({ eyebrow, title, detail, action }) {
 }
 
 const WELL = 'bg-gray-100 dark:bg-violet-400/10';
-// Tiles that sit straight on the page need to be cards, or they vanish into it in light mode.
-const CARD = 'bg-white dark:bg-[#211b34] border border-gray-200 dark:border-violet-400/15';
 
 const Tile = ({ icon: Icon, value, label, surface = WELL }) => (
   <div className={`rounded-2xl ${surface} px-2 py-3 text-center`}>
@@ -85,19 +83,6 @@ export function ProgressCard({ progress, finished = [], onEdit }) {
           </button>
         </div>
       ))}
-    </div>
-  );
-}
-
-export function WeekActivity({ stats }) {
-  return (
-    <div>
-      <h2 className="text-lg font-bold text-black dark:text-white mb-2">This week</h2>
-      <div className="grid grid-cols-3 gap-2">
-        <Tile icon={CalendarCheck} surface={CARD} value={stats.days} label={stats.days === 1 ? 'day trained' : 'days trained'} />
-        <Tile icon={Route} surface={CARD} value={stats.km} label="km" />
-        <Tile icon={Timer} surface={CARD} value={stats.minutes} label="cardio min" />
-      </div>
     </div>
   );
 }
