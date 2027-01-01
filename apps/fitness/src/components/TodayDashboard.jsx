@@ -2,12 +2,11 @@ import { Check, CalendarCheck, Dumbbell, Pencil, Route, Timer } from 'lucide-rea
 
 const panel = 'bg-white dark:bg-[#211b34] rounded-3xl border border-gray-200 dark:border-violet-400/15';
 
-// A small Matterhorn, drawn faintly in the corner of the hero card. It keeps its
-// shape at any width ("meet"), so wide screens don't blow it up into flat slabs.
-const Ridge = () => (
-  <svg viewBox="0 0 200 110" preserveAspectRatio="xMaxYMax meet" className="absolute right-0 bottom-0 w-2/3 h-full pointer-events-none" aria-hidden="true">
-    <path d="M0 110 L16 101 L38 84 L46 75 L55 67 L66 58 L73 47 L75 33 L85 28 L85 20 L90 12 L92 8 L97 8 L103 9 L110 16 L123 28 L123 32 L123 37 L127 42 L135 49 L139 58 L147 59 L157 66 L177 76 L200 87 L200 110 Z" fill="currentColor" opacity="0.12" />
-    <path d="M92 8 L97 26 L93 40 L84 57 L82 71 L81 83 L67 87 L59 102 L43 111 L0 110 L16 101 L38 84 L46 75 L55 67 L66 58 L73 47 L75 33 L85 28 L85 20 L90 12 L92 8 Z" fill="currentColor" opacity="0.1" />
+// The Swiss coat of arms in the corner of the hero card: a red shield, white cross.
+const SwissShield = () => (
+  <svg viewBox="0 0 100 116" className="absolute right-5 bottom-5 h-24 pointer-events-none drop-shadow-lg" aria-hidden="true">
+    <path d="M4 4 H96 V60 C96 88 76 104 50 113 C24 104 4 88 4 60 Z" fill="#da291c" stroke="#ffffff" strokeWidth="5" strokeLinejoin="round" />
+    <path d="M40 24 H60 V43 H79 V63 H60 V82 H40 V63 H21 V43 H40 Z" fill="#ffffff" />
   </svg>
 );
 
@@ -15,7 +14,7 @@ const Ridge = () => (
 export function HeroCard({ eyebrow, title, detail, action }) {
   return (
     <span className="hud-hero relative block overflow-hidden rounded-3xl bg-primary text-on-primary p-5">
-      <Ridge />
+      <SwissShield />
       <span className="relative flex items-start justify-between gap-3">
         <span className="min-w-0">
           <span className="block text-sm font-semibold">{eyebrow}</span>
